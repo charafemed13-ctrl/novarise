@@ -794,7 +794,7 @@
     }, /*#__PURE__*/React.createElement("span", {
       className: "status-dot"
     }), t.footer.status), /*#__PURE__*/React.createElement("a", {
-      href: NV.BASE + 'admin.html',
+      href: NV.BASE + 'admin/',
       className: "footer-admin"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "Lock",

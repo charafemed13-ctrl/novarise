@@ -1,47 +1,53 @@
 # NOVARISE — Rise Beyond Code
 
-Full-Stack Developer &amp; Web Agency portfolio built around a dark cyber/neon developer workspace aesthetic, with the supplied `NOVARISE1111.jpeg` hero workspace image featured in a 3D floating glassmorphic showcase.
+Multilingual (EN / FR / AR + RTL) agency portfolio with a fixed full-screen background and a password-protected `/admin` content dashboard. Fully static — no backend, no CDN requests, works offline and on GitHub Pages.
 
 ## Preview locally
-
-Open `index.html` directly in a browser, or serve the folder:
 
 ```powershell
 python -m http.server 8080
 ```
 
-Then visit <http://localhost:8080/>.
+Then open:
 
-## What's included
+- Site: <http://localhost:8080/>
+- Admin: <http://localhost:8080/admin/> (demo password: `Novarise2026!`)
 
-- **Sticky glassmorphic navigation** — orbital logo, section links, glowing "Let's Talk" CTA, live availability indicator, theme toggle, mobile drawer.
-- **Hero** — floating badge, conversion-focused headline with gradient "Rise", dual CTAs, social proof, 3D tilt-responsive neon workspace showcase with HUD, ambient glow and floating metric chips.
-- **Metrics bar** — animated count-up stats (50+ projects, 99.8% uptime &amp; speed, 100% custom architecture, 4x conversion boost).
-- **Services** — 4 glowing cards with custom SVG illustrations, tech badges, and "Learn More" links.
-- **Tech stack** — infinite horizontal marquee (React, Next.js, TypeScript, Tailwind CSS, Node.js, Python, PostgreSQL, AWS, Vercel, Docker).
-- **Selected works** — filterable grid (All / Web Apps / UI-UX / E-Commerce) with custom UI previews, hover zoom, result badges and case-study links.
-- **How We Rise** — 4-step visual timeline from discovery to launch.
-- **Testimonials** — interactive card slider with arrows, dots, avatars, company logos and concrete business results.
-- **Contact / estimation form** — glassmorphic card, validation, success state, direct email, discovery call, 12-hour response guarantee.
-- **Footer** — branding, navigation, tech badges, social icons, copyright.
+> Serve over HTTP rather than double-clicking `index.html` so that `/admin/` links and `localStorage` share one origin.
 
-## Files
+## Features
 
+- **Fixed full-screen background** (`position: fixed; inset: 0`) that stays still while sections scroll above it, with a dark glass overlay that deepens on scroll.
+- **Instant EN / FR / AR switcher** with full RTL layout and Arabic fonts (Cairo / Tajawal) for Arabic, Space Grotesk / Inter for EN/FR.
+- **Dynamic sections**: hero, floating metrics bar, services, filterable portfolio (`All / Web Apps / E-Commerce / UI/UX / SaaS`), 4-step process, testimonials slider, contact/estimator form, footer with social links.
+- **Admin dashboard** at `admin/index.html`: login gate + Add / Edit / Delete for services, projects and testimonials, plus leads inbox, password/settings and JSON export/import/reset. Changes save to `localStorage` (`novarise_cms_v2`) and appear on the public site in all three languages.
+
+## Deploy to GitHub Pages
+
+All asset paths are relative and `.nojekyll` is included, so the folder works both at `https://<username>.github.io/<repo>/` and at a custom domain.
+
+### Option A — Upload in the browser (no Git needed)
+
+1. Create a new public (or private with Pro) repository on GitHub named e.g. `novarise`.
+2. Repo **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
+3. Choose branch `main` and folder `/ (root)`, then **Save**.
+4. In the repo, click **Add file → Upload files**, select **all files inside `novarise/`** (including `index.html`, `admin/`, `assets/`, `.nojekyll`), and commit.
+5. Wait ~1 minute; your site is at `https://<username>.github.io/novarise/` and admin at `https://<username>.github.io/novarise/admin/`.
+
+### Option B — Git CLI
+
+```bash
+cd path/to/novarise
+git init
+git add .
+git commit -m "Deploy Novarise site and admin"
+git branch -M main
+git remote add origin https://github.com/<username>/<repo>.git
+git push -u origin main
 ```
-novarise/
-  index.html
-  README.md
-  assets/
-    css/fonts.css           # self-hosted variable fonts (Inter, Space Grotesk, JetBrains Mono)
-    css/novarise.css        # design system, layout, animations, responsive & reduced-motion
-    js/novarise.js          # tilt, reveals, counters, filters, slider, validation, theme
-    fonts/*.woff2           # local latin-subset font files
-    img/novarise-hero.jpeg  # supplied NOVARISE1111.jpeg hero workspace visual
-    img/favicon.svg
-```
 
-## Implementation note
+Then enable **Settings → Pages → Source: Deploy from a branch → main / (root)**.
 
-This environment has no Node.js/npm runtime, so the site is delivered as a fully self-contained, dependency-free static build (no CDN requests, works offline) with a Tailwind-compatible design-token system and Framer-Motion-style interactions (3D tilt, parallax glow, scroll reveals, spring hover states, card slider). All motion respects `prefers-reduced-motion`.
+## Important note about the admin
 
-To port into a Next.js App Router project with Tailwind CSS and Framer Motion: move the section markup into `app/page.tsx` components, map the CSS custom properties into `tailwind.config.ts`, swap `[data-reveal]` and the tilt/slider logic for `framer-motion` `motion.*` elements with `whileInView` and `useMotionValue`/`useTransform`, and keep `assets/css/novarise.css` for bespoke effects. The contact form currently shows a client-side confirmation; wire it to a server action or API route for real lead delivery.
+The admin login and CMS use client-side `localStorage` — ideal for a demo/portfolio, but **not secure for production** (anyone can inspect or clear browser storage, and the password lives in `assets/js/content.js`). For a real private CMS, connect the admin to a proper backend with server-side authentication and a database, and send the contact form to a real email/API endpoint.

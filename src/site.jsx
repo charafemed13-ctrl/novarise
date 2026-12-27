@@ -465,7 +465,7 @@
           <div className="container footer-bottom">
             <p>{t.footer.made} {t.footer.copyright}</p>
             <p className="footer-status"><span className="status-dot" />{t.footer.status}</p>
-            <a href={NV.BASE + 'admin.html'} className="footer-admin"><Icon name="Lock" size={13} /> {t.nav.admin}</a>
+            <a href={NV.BASE + 'admin/'} className="footer-admin"><Icon name="Lock" size={13} /> {t.nav.admin}</a>
           </div>
         </footer>
       </div>
