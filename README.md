@@ -48,6 +48,21 @@ git push -u origin main
 
 Then enable **Settings → Pages → Source: Deploy from a branch → main / (root)**.
 
+## Deploy to Render
+
+`server.py` is a zero-dependency Python static server that reads `PORT` from the environment and serves `index.html`, `admin/index.html`, and `assets/`. A `render.yaml` Blueprint is included.
+
+**Render settings (Web Service → Python):**
+
+- Root Directory: leave blank (repo root, where `server.py` lives)
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `python server.py`
+- Health Check Path: `/`
+
+Or use **New + → Blueprint** and select the repo containing `render.yaml` — the settings above are applied automatically.
+
+> If Render reports `can't open file '/opt/render/project/src/server.py'`, the repository root is `novarise/` and `server.py` / `render.yaml` were not committed. Commit those files at the repo root (not inside a nested `novarise/` folder), or set **Root Directory** to the folder that contains `server.py`.
+
 ## Important note about the admin
 
 The admin login and CMS use client-side `localStorage` — ideal for a demo/portfolio, but **not secure for production** (anyone can inspect or clear browser storage, and the password lives in `assets/js/content.js`). For a real private CMS, connect the admin to a proper backend with server-side authentication and a database, and send the contact form to a real email/API endpoint.
