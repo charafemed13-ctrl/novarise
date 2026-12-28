@@ -8,7 +8,8 @@
   const { Icon, BrandMark, LangSwitch, applyDocumentLang, useStore } = UI;
 
   const ICON_CHOICES = ['Code2', 'PenTool', 'ShoppingBag', 'Gauge', 'Globe', 'Layers', 'Cpu', 'Palette', 'Rocket', 'Zap', 'ShieldCheck', 'BarChart3', 'ShoppingCart', 'Smartphone', 'Database', 'Workflow', 'Sparkles', 'Terminal'];
-  const CATEGORIES = ['web-apps', 'ecommerce', 'ui-ux', 'saas'];
+  const CATEGORIES = ['web-apps', 'ecommerce', 'ui-ux', 'saas', 'graphic-design'];
+  const SUB_TYPES = ['logo', 'mockup', 'poster', 'print'];
   const uid = prefix => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const tr = (v, lang) => NV.tr(v, lang);
 
@@ -19,6 +20,7 @@
     const [passInput, setPassInput] = useState('');
     const [passError, setPassError] = useState('');
     const [tab, setTab] = useState('overview');
+    const [reviewFilter, setReviewFilter] = useState('all');
     const [editing, setEditing] = useState(null); // { kind, item }
     const [toast, setToast] = useState('');
     const [curPass, setCurPass] = useState('');
@@ -54,19 +56,46 @@
     };
     const lock = () => { sessionStorage.removeItem('novarise_admin_unlocked'); setUnlocked(false); setPassInput(''); };
 
+    const keyFor = kind => kind === 'review' ? 'testimonials' : kind === 'graphic' ? 'projects' : kind + 's';
     const upsert = (kind, item) => {
-      const key = kind + 's';
+      const key = keyFor(kind);
       const exists = (data[key] || []).some(x => x.id === item.id);
       const list = exists ? data[key].map(x => x.id === item.id ? item : x) : [item, ...(data[key] || [])];
+      if (kind === 'project' || kind === 'graphic') {
+        list.forEach((p, i) => { if (p.order == null) p.order = i; });
+      }
       update({ ...data, [key]: list });
       setEditing(null);
       notify(t.saved);
     };
     const remove = (kind, id) => {
       if (!window.confirm(t.confirmDelete)) return;
-      const key = kind === 'review' ? 'testimonials' : kind + 's';
+      const key = keyFor(kind);
       update({ ...data, [key]: (data[key] || []).filter(x => x.id !== id) });
       notify(t.deleted);
+    };
+    const moveGraphic = (id, dir) => {
+      const list = data.projects.map((p, i) => ({ ...p, order: p.order != null ? p.order : i }))
+        .filter(p => p.category === 'graphic-design')
+        .sort((a,b) => a.order - b.order);
+      const idx = list.findIndex(x => x.id === id);
+      const to = idx + dir;
+      if (idx < 0 || to < 0 || to >= list.length) return;
+      const curOrder = list[idx].order;
+      list[idx] = { ...list[idx], order: list[to].order };
+      list[to] = { ...list[to], order: curOrder };
+      const orderMap = {};
+      list.forEach(p => { orderMap[p.id] = p.order; });
+      update({ ...data, projects: data.projects.map((p, i) => orderMap[p.id] !== undefined ? { ...p, order: orderMap[p.id] } : p) });
+      notify(t.saved);
+    };
+    const setReviewStatus = (id, status) => {
+      update({ ...data, testimonials: (data.testimonials || []).map(r => r.id === id ? { ...r, status } : r) });
+      notify(t.saved);
+    };
+    const toggleFeature = id => {
+      update({ ...data, testimonials: (data.testimonials || []).map(r => r.id === id ? { ...r, featured: !r.featured } : r) });
+      notify(t.saved);
     };
     const removeLead = id => {
       if (!window.confirm(t.confirmDelete)) return;
@@ -177,16 +206,9 @@
       );
     }
 
-    /* ---------- Project editor ---------- */
-    function ProjectEditor({ item }) {
-      const [f, setF] = useState(() => item ? NV.clone(item) : {
-        id: uid('prj'), category: 'web-apps', image: 'img/work-fintrail.svg', tags: [],
-        result: NV.emptyTr(), liveUrl: '', caseUrl: '', title: NV.emptyTr(), description: NV.emptyTr()
-      });
-      const [tags, setTags] = useState((f.tags || []).join(', '));
+    /* ---------- Image upload helper ---------- */
+    function useImageUpload(setF) {
       const [uploading, setUploading] = useState(false);
-      const fileRef = useRef(null);
-
       const handleImage = e => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -195,7 +217,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+            const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
@@ -208,40 +230,78 @@
         };
         reader.readAsDataURL(file);
       };
+      return [uploading, handleImage];
+    }
+
+    /* ---------- Project / Graphic Design editor ---------- */
+    function ProjectEditor({ item, fixedCategory, allowedCategories }) {
+      const initCat = fixedCategory || (item ? item.category : 'web-apps');
+      const catOptions = allowedCategories || CATEGORIES;
+      const [f, setF] = useState(() => item ? NV.clone(item) : {
+        id: uid('prj'), category: initCat, subType: 'logo', image: '', tags: [], deliverables: [],
+        result: NV.emptyTr(), liveUrl: '', caseUrl: '', title: NV.emptyTr(), description: NV.emptyTr(),
+        order: (data.projects || []).length
+      });
+      const [tags, setTags] = useState((f.tags || []).join(', '));
+      const [deliverables, setDeliverables] = useState((f.deliverables || []).join(', '));
+      const fileRef = useRef(null);
+      const [uploading, handleImage] = useImageUpload(setF);
+      const isGraphic = f.category === 'graphic-design';
       const save = e => {
-        e.preventDefault();
-        upsert('project', { ...f, tags: tags.split(',').map(s => s.trim()).filter(Boolean) });
+        if (e) e.preventDefault();
+        const clean = { ...f, tags: tags.split(',').map(s => s.trim()).filter(Boolean), deliverables: deliverables.split(',').map(s => s.trim()).filter(Boolean) };
+        if (clean.category === 'graphic-design') clean.subType = clean.subType || 'logo';
+        else delete clean.subType;
+        upsert('project', clean);
       };
       const preview = /^(https?:|data:)/.test(f.image || '') ? f.image : NV.asset(f.image || 'img/work-fintrail.svg');
       return (
         <motion.form className="admin-editor" onSubmit={save} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="admin-editor-head"><h3>{item ? t.edit : t.add} · {t.projects}</h3></div>
-          <div className="admin-grid-2">
+          <div className="admin-editor-head"><h3>{item ? t.edit : t.add} ? {isGraphic ? siteT.work.filters['graphic-design'] : t.projects}</h3></div>
+          <div className="admin-grid-3">
             <div className="admin-field">
               <label>{t.fields.category}</label>
-              <select value={f.category} onChange={e => setF({ ...f, category: e.target.value })}>
-                {CATEGORIES.map(c => <option key={c} value={c}>{siteT.work.filters[c]}</option>)}
+              <select value={f.category} disabled={!!fixedCategory} onChange={e => setF({ ...f, category: e.target.value })}>
+                {catOptions.map(c => <option key={c} value={c}>{siteT.work.filters[c]}</option>)}
               </select>
             </div>
+            {isGraphic && (
+              <div className="admin-field">
+                <label>{t.fields.subType}</label>
+                <select value={f.subType || 'logo'} onChange={e => setF({ ...f, subType: e.target.value })}>
+                  {SUB_TYPES.map(st => <option key={st} value={st}>{t.subTypes[st]}</option>)}
+                </select>
+              </div>
+            )}
             <div className="admin-field">
               <label>{t.fields.image}</label>
               <div className="input-with-btn">
-                <input value={f.image || ''} onChange={e => setF({ ...f, image: e.target.value })} placeholder="img/work-fintrail.svg" />
+                <input value={f.image || ''} onChange={e => setF({ ...f, image: e.target.value })} placeholder="https://... or upload" />
                 <button type="button" className="btn btn--glass btn--xs" onClick={() => fileRef.current?.click()}>
-                  <Icon name="Upload" size={14} /> {uploading ? '…' : t.fields.upload}
+                  <Icon name="Upload" size={14} /> {uploading ? '?' : t.fields.upload}
                 </button>
                 <input type="file" accept="image/*" ref={fileRef} hidden onChange={handleImage} />
               </div>
             </div>
           </div>
-          <div className="admin-image-preview"><img src={preview} alt="cover preview" /></div>
+          {f.image && <div className="admin-image-preview"><img src={preview} alt="cover preview" /></div>}
           <TriField label={t.fields.title} value={f.title} onChange={v => setF({ ...f, title: v })} />
           <TriField label={t.fields.description} value={f.description} onChange={v => setF({ ...f, description: v })} multiline />
-          <TriField label={t.fields.result} value={f.result} onChange={v => setF({ ...f, result: v })} placeholder="+150% Sales" />
-          <div className="admin-field">
-            <label>{t.fields.tags}</label>
-            <input value={tags} onChange={e => setTags(e.target.value)} placeholder="Next.js, Tailwind, Node" />
+          <div className="admin-grid-2">
+            <TriField label={t.fields.result} value={f.result} onChange={v => setF({ ...f, result: v })} placeholder="+150% Sales" />
+            <div className="admin-field">
+              <label>{isGraphic ? t.fields.deliverables : t.fields.tags}</label>
+              {isGraphic
+                ? <input value={deliverables} onChange={e => setDeliverables(e.target.value)} placeholder="Logo files, Brand guide, Mockups" />
+                : <input value={tags} onChange={e => setTags(e.target.value)} placeholder="Next.js, Tailwind, Node" />}
+            </div>
           </div>
+          {isGraphic && (
+            <div className="admin-field">
+              <label>{t.fields.tags}</label>
+              <input value={tags} onChange={e => setTags(e.target.value)} placeholder="Brand Identity, Vector, Print" />
+            </div>
+          )}
           <div className="admin-grid-2">
             <div className="admin-field"><label>{t.fields.liveUrl}</label><input value={f.liveUrl || ''} onChange={e => setF({ ...f, liveUrl: e.target.value })} placeholder="https://..." dir="ltr" /></div>
             <div className="admin-field"><label>{t.fields.caseUrl}</label><input value={f.caseUrl || ''} onChange={e => setF({ ...f, caseUrl: e.target.value })} placeholder="https://..." dir="ltr" /></div>
@@ -254,27 +314,40 @@
       );
     }
 
-    /* ---------- Testimonial editor ---------- */
+    /* ---------- Testimonial / Review editor ---------- */
     function ReviewEditor({ item }) {
       const [f, setF] = useState(() => item ? NV.clone(item) : {
         id: uid('tst'), name: '', company: '', initials: '', color: '#7B5CFF', rating: 5,
+        status: 'approved', featured: false, source: 'manual', createdAt: new Date().toISOString(),
         role: NV.emptyTr(), quote: NV.emptyTr()
       });
       const save = e => {
-        e.preventDefault();
+        if (e) e.preventDefault();
         const initials = f.initials || (f.name || 'NV').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        upsert('review', { ...f, initials });
+        upsert('review', { ...f, initials, status: f.status || 'approved' });
       };
       return (
         <motion.form className="admin-editor" onSubmit={save} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="admin-editor-head"><h3>{item ? t.edit : t.add} · {t.reviews}</h3></div>
+          <div className="admin-editor-head"><h3>{item ? t.edit : t.add} ? {t.reviews}</h3></div>
           <div className="admin-grid-3">
             <div className="admin-field"><label>{t.fields.name}</label><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} required /></div>
             <div className="admin-field"><label>{t.fields.company}</label><input value={f.company} onChange={e => setF({ ...f, company: e.target.value })} /></div>
             <div className="admin-field"><label>{t.fields.rating}</label>
               <select value={f.rating} onChange={e => setF({ ...f, rating: Number(e.target.value) })}>
-                {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{'★'.repeat(n)} ({n})</option>)}
+                {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} / 5</option>)}
               </select>
+            </div>
+          </div>
+          <div className="admin-grid-2">
+            <div className="admin-field"><label>{t.fields.status}</label>
+              <select value={f.status || 'approved'} onChange={e => setF({ ...f, status: e.target.value })}>
+                <option value="pending">{t.pending}</option>
+                <option value="approved">{t.approved}</option>
+                <option value="rejected">{t.rejected}</option>
+              </select>
+            </div>
+            <div className="admin-field"><label>{t.fields.featured}</label>
+              <label className="check-row"><input type="checkbox" checked={!!f.featured} onChange={e => setF({ ...f, featured: e.target.checked })} /> {t.featured}</label>
             </div>
           </div>
           <div className="admin-grid-2">
@@ -290,6 +363,44 @@
             <button type="button" className="btn btn--glow btn--sm" onClick={save}>{t.save}</button>
           </div>
         </motion.form>
+      );
+    }
+
+    /* ---------- Contact Settings editor ---------- */
+    function ContactSettingsPanel() {
+      const [f, setF] = useState(() => NV.clone((data.settings && data.settings.contact) || {
+        email: 'hello@novarise.studio', phone: '', whatsapp: '', location: NV.emptyTr(), responseTime: NV.emptyTr(),
+        socials: { github: '', linkedin: '', x: '', behance: '' }
+      }));
+      useEffect(() => { setF(NV.clone((data.settings && data.settings.contact) || f)); }, [data.settings?.contact?.email]);
+      const save = () => {
+        update({ ...data, settings: { ...(data.settings || {}), contact: f } });
+        notify(t.saved);
+      };
+      return (
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="admin-panel">
+          <div className="admin-panel-head"><h3>{t.contactSettings}</h3></div>
+          <p className="admin-note">{t.contactDesc}</p>
+          <div className="admin-card contact-settings-card">
+            <div className="admin-grid-2">
+              <div className="admin-field"><label>{t.cEmail}</label><input dir="ltr" type="email" value={f.email || ''} onChange={e => setF({ ...f, email: e.target.value })} placeholder="hello@novarise.studio" /></div>
+              <div className="admin-field"><label>{t.cPhone}</label><input dir="ltr" value={f.phone || ''} onChange={e => setF({ ...f, phone: e.target.value })} placeholder="+212 6 00 00 00 00" /></div>
+            </div>
+            <div className="admin-field"><label>WhatsApp URL</label><input dir="ltr" value={f.whatsapp || ''} onChange={e => setF({ ...f, whatsapp: e.target.value })} placeholder="https://wa.me/212600000000" /></div>
+            <TriField label={t.cLocation} value={f.location} onChange={v => setF({ ...f, location: v })} />
+            <TriField label={t.cResponse} value={f.responseTime} onChange={v => setF({ ...f, responseTime: v })} />
+            <h4 className="contact-sub-head">{t.cSocials}</h4>
+            <div className="admin-grid-2">
+              <div className="admin-field"><label>GitHub</label><input dir="ltr" value={f.socials?.github || ''} onChange={e => setF({ ...f, socials: { ...(f.socials || {}), github: e.target.value } })} placeholder="https://github.com/..." /></div>
+              <div className="admin-field"><label>LinkedIn</label><input dir="ltr" value={f.socials?.linkedin || ''} onChange={e => setF({ ...f, socials: { ...(f.socials || {}), linkedin: e.target.value } })} placeholder="https://linkedin.com/..." /></div>
+              <div className="admin-field"><label>X / Twitter</label><input dir="ltr" value={f.socials?.x || ''} onChange={e => setF({ ...f, socials: { ...(f.socials || {}), x: e.target.value } })} placeholder="https://x.com/..." /></div>
+              <div className="admin-field"><label>Behance / Dribbble</label><input dir="ltr" value={f.socials?.behance || ''} onChange={e => setF({ ...f, socials: { ...(f.socials || {}), behance: e.target.value } })} placeholder="https://behance.net/..." /></div>
+            </div>
+            <div className="admin-editor-actions">
+              <button type="button" className="btn btn--glow btn--sm" onClick={save}><Icon name="Save" size={15} /> {t.saveContact}</button>
+            </div>
+          </div>
+        </motion.div>
       );
     }
 
@@ -319,13 +430,15 @@
     /* ---------- DASHBOARD ---------- */
     const tabs = [
       ['overview', 'LayoutDashboard', t.dashboard], ['services', 'Blocks', t.services],
-      ['projects', 'FolderKanban', t.projects], ['reviews', 'MessageSquareQuote', t.reviews],
+      ['projects', 'FolderKanban', t.projects], ['graphic', 'Palette', siteT.work.filters['graphic-design']],
+      ['reviews', 'MessageSquareQuote', t.reviews], ['contact', 'Mail', t.contact],
       ['leads', 'Inbox', t.leads], ['settings', 'Settings', t.settings]
     ];
+    const pendingReviews = (data.testimonials || []).filter(r => (r.status || 'approved') === 'pending').length;
     const counts = {
       services: data.services.filter(s => s.status !== 'draft').length,
       projects: data.projects.length,
-      reviews: data.testimonials.length,
+      reviews: data.testimonials.filter(r => (r.status || 'approved') === 'approved').length,
       leads: (data.leads || []).length
     };
 
@@ -354,6 +467,7 @@
               <button key={key} type="button" className={tab === key ? 'is-active' : ''} onClick={() => { setTab(key); setEditing(null); }}>
                 <Icon name={icon} size={16} /> <span>{label}</span>
                 {key === 'leads' && counts.leads > 0 && <em className="tab-count">{counts.leads}</em>}
+                {key === 'reviews' && pendingReviews > 0 && <em className="tab-count tab-count--amber">{pendingReviews}</em>}
               </button>
             ))}
           </nav>
@@ -377,6 +491,14 @@
                   </div>
                 ))}
               </div>
+              {pendingReviews > 0 && (
+                <div className="admin-card pending-banner">
+                  <div className="admin-card-head">
+                    <h3>{t.pending} · {t.reviews} ({pendingReviews})</h3>
+                    <button type="button" className="btn btn--glow btn--xs" onClick={() => { setReviewFilter('pending'); setTab('reviews'); }}>{t.approve}</button>
+                  </div>
+                </div>
+              )}
               <div className="admin-card">
                 <div className="admin-card-head"><h3>{t.leads}</h3></div>
                 {(data.leads || []).length === 0 ? <p className="admin-empty">{t.emptyLeads}</p> : (
@@ -424,12 +546,12 @@
           {tab === 'projects' && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="admin-panel">
               <div className="admin-panel-head">
-                <h3>{t.projects} <small>({data.projects.length} {t.itemsCount})</small></h3>
+                <h3>{t.projects} <small>({data.projects.filter(p => p.category !== 'graphic-design').length} {t.itemsCount})</small></h3>
                 {!editing && <button type="button" className="btn btn--glow btn--sm" onClick={() => setEditing({ kind: 'project', item: null })}><Icon name="Plus" size={15} /> {t.add}</button>}
               </div>
-              {editing?.kind === 'project' && <ProjectEditor item={editing.item} />}
+              {editing?.kind === 'project' && !editing.graphic && <ProjectEditor item={editing.item} allowedCategories={CATEGORIES.filter(c => c !== 'graphic-design')} />}
               <div className="admin-list">
-                {data.projects.map(p => {
+                {data.projects.filter(p => p.category !== 'graphic-design').map(p => {
                   const src = /^(https?:|data:)/.test(p.image || '') ? p.image : NV.asset(p.image || 'img/work-fintrail.svg');
                   return (
                     <div className="admin-row" key={p.id}>
@@ -448,22 +570,77 @@
             </motion.div>
           )}
 
-          {/* REVIEWS */}
+          {/* GRAPHIC DESIGN */}
+          {tab === 'graphic' && (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="admin-panel">
+              <div className="admin-panel-head">
+                <h3>{siteT.work.filters['graphic-design']} <small>({data.projects.filter(p => p.category === 'graphic-design').length} {t.itemsCount})</small></h3>
+                {!editing && <button type="button" className="btn btn--glow btn--sm" onClick={() => setEditing({ kind: 'project', item: null, graphic: true })}><Icon name="Plus" size={15} /> {t.add}</button>}
+              </div>
+              {editing?.kind === 'project' && (editing.graphic || editing.item?.category === 'graphic-design') && <ProjectEditor item={editing.item} fixedCategory="graphic-design" />}
+              <div className="admin-list">
+                {data.projects.filter(p => p.category === 'graphic-design').slice().sort((a,b) => (a.order||0)-(b.order||0)).map((p, idx, arr) => {
+                  const src = /^(https?:|data:)/.test(p.image || '') ? p.image : NV.asset(p.image || 'img/work-fintrail.svg');
+                  return (
+                    <div className="admin-row" key={p.id}>
+                      <img className="admin-thumb" src={src} alt="" />
+                      <div className="admin-row-main">
+                        <strong>{tr(p.title, lang) || '(Untitled)'}</strong>
+                        <small>{t.subTypes[p.subType || 'logo']} ? {tr(p.description, lang)}</small>
+                        <div className="mini-tags">{(p.deliverables || []).map((tg, i) => <span key={i}>{tg}</span>)}</div>
+                      </div>
+                      <div className="reorder-btns">
+                        <button type="button" className="icon-btn" aria-label={t.moveUp} disabled={idx === 0} onClick={() => moveGraphic(p.id, -1)}><Icon name="ChevronUp" size={16} /></button>
+                        <button type="button" className="icon-btn" aria-label={t.moveDown} disabled={idx === arr.length - 1} onClick={() => moveGraphic(p.id, 1)}><Icon name="ChevronDown" size={16} /></button>
+                      </div>
+                      <button type="button" className="icon-btn" aria-label={t.edit} onClick={() => setEditing({ kind: 'project', item: p, graphic: true })}><Icon name="Pencil" size={16} /></button>
+                      <button type="button" className="icon-danger" aria-label={t.delete} onClick={() => remove('project', p.id)}><Icon name="Trash2" size={16} /></button>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* REVIEWS MODERATION */}
           {tab === 'reviews' && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="admin-panel">
               <div className="admin-panel-head">
                 <h3>{t.reviews} <small>({data.testimonials.length} {t.itemsCount})</small></h3>
                 {!editing && <button type="button" className="btn btn--glow btn--sm" onClick={() => setEditing({ kind: 'review', item: null })}><Icon name="Plus" size={15} /> {t.add}</button>}
               </div>
+              <div className="filters admin-filter-bar">
+                {[['all', t.all || t.dashboard], ['pending', t.pending], ['approved', t.approved], ['rejected', t.rejected]].map(([k, lbl]) => (
+                  <button key={k} type="button" className={`filter-btn ${reviewFilter === k ? 'is-active' : ''}`} onClick={() => setReviewFilter(k)}>
+                    {lbl} {k === 'pending' ? `(${pendingReviews})` : k === 'all' ? `(${data.testimonials.length})` : `(${(data.testimonials || []).filter(r => (r.status || 'approved') === k).length})`}
+                  </button>
+                ))}
+              </div>
               {editing?.kind === 'review' && <ReviewEditor item={editing.item} />}
               <div className="admin-list">
-                {data.testimonials.map(r => (
-                  <div className="admin-row" key={r.id}>
-                    <span className="avatar" style={{ background: `linear-gradient(135deg, ${r.color || '#7B5CFF'}, #38BDF8)` }}>{r.initials || r.name.slice(0, 2)}</span>
+                {(data.testimonials || []).filter(r => reviewFilter === 'all' || (r.status || 'approved') === reviewFilter).map(r => (
+                  <div className={`admin-row review-admin-row review-status--${r.status || 'approved'}`} key={r.id}>
+                    <span className="avatar" style={{ background: `linear-gradient(135deg, ${r.color || '#7B5CFF'}, #38BDF8)` }}>{r.initials || (r.name || 'N').slice(0, 2)}</span>
                     <div className="admin-row-main">
-                      <strong>{r.name} · {r.company}</strong>
-                      <small>{'★'.repeat(Number(r.rating) || 5)} · {tr(r.role, lang)}</small>
+                      <strong>{r.name}{r.company ? ' · ' + r.company : ''}</strong>
+                      <div className="review-badges">
+                        <span className={`status-badge status-badge--${r.status || 'approved'}`}>{t[r.status || 'approved']}</span>
+                        {r.featured && <span className="status-badge status-badge--featured">{t.featured}</span>}
+                        <small className="muted-badge">{r.source === 'visitor' ? t.visitor : t.manual}</small>
+                      </div>
+                      <small>{'?'.repeat(Number(r.rating) || 5)} ? {tr(r.role, lang)}</small>
                       <p className="admin-quote">{tr(r.quote, lang)}</p>
+                      <div className="moderation-actions">
+                        {(r.status || 'approved') !== 'approved' && (
+                          <button type="button" className="btn btn--glass btn--xs btn--ok" onClick={() => setReviewStatus(r.id, 'approved')}><Icon name="Check" size={14} /> {t.approve}</button>
+                        )}
+                        {(r.status || 'approved') !== 'rejected' && (
+                          <button type="button" className="btn btn--glass btn--xs btn--warn" onClick={() => setReviewStatus(r.id, 'rejected')}><Icon name="X" size={14} /> {t.reject}</button>
+                        )}
+                        <button type="button" className={`btn btn--glass btn--xs ${r.featured ? 'is-active' : ''}`} onClick={() => toggleFeature(r.id)}>
+                          <Icon name="Star" size={14} /> {r.featured ? t.unfeature : t.feature}
+                        </button>
+                      </div>
                     </div>
                     <button type="button" className="icon-btn" aria-label={t.edit} onClick={() => setEditing({ kind: 'review', item: r })}><Icon name="Pencil" size={16} /></button>
                     <button type="button" className="icon-danger" aria-label={t.delete} onClick={() => remove('review', r.id)}><Icon name="Trash2" size={16} /></button>
@@ -472,6 +649,9 @@
               </div>
             </motion.div>
           )}
+
+          {/* CONTACT SETTINGS */}
+          {tab === 'contact' && <ContactSettingsPanel />}
 
           {/* LEADS */}
           {tab === 'leads' && (

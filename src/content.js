@@ -1,6 +1,6 @@
 /* =========================================================
    NOVARISE — i18n dictionary, seed content & local CMS store
-   Plain JS (no build step) exposed as window.NV
+   Plain JS exposed as window.NV
    ========================================================= */
 (function () {
   'use strict';
@@ -46,10 +46,13 @@
         title: 'Proof in the',
         accent: 'Pixels.',
         desc: 'Real products, measurable outcomes. Explore a selection of launches engineered to perform.',
-        filters: { all: 'All', 'web-apps': 'Web Apps', ecommerce: 'E-Commerce', 'ui-ux': 'UI/UX', saas: 'SaaS' },
+        filters: { all: 'All', 'web-apps': 'Web Apps', ecommerce: 'E-Commerce', 'ui-ux': 'UI/UX', saas: 'SaaS', 'graphic-design': 'Graphic Design' },
         live: 'View Live',
         caseStudy: 'Case Study',
-        empty: 'No projects in this category yet.'
+        empty: 'No projects in this category yet.',
+        subTypes: { logo: 'Logo', mockup: 'Mockup', poster: 'Poster', print: 'Print' },
+        deliverables: 'Deliverables',
+        zoom: 'View full image'
       },
       process: {
         eyebrow: 'HOW WE RISE',
@@ -69,7 +72,20 @@
         accent: 'Backed by Results.',
         prev: 'Previous review',
         next: 'Next review',
-        empty: 'No client reviews yet.'
+        empty: 'No client reviews yet.',
+        add: 'Add Your Review',
+        formTitle: 'Share your experience',
+        formDesc: 'Your review helps others trust Novarise. It will appear after moderation.',
+        name: 'Your Name',
+        role: 'Role / Company',
+        rating: 'Your Rating',
+        comment: 'Your Review',
+        submit: 'Submit Review',
+        sending: 'Submitting…',
+        success: 'Thank you! Your review was submitted and is pending approval.',
+        errName: 'Please enter your name.',
+        errComment: 'Please write a short review (10+ characters).',
+        errRating: 'Please select a rating.'
       },
       contact: {
         eyebrow: 'START A CONVERSATION',
@@ -90,6 +106,10 @@
         book: 'Book a Free 15-Min Consultation',
         reply: 'We reply within 12 hours, guaranteed.',
         emailUs: 'Email us directly',
+        phoneLabel: 'Call / WhatsApp',
+        locationLabel: 'Location',
+        replyLabel: 'Response Time',
+        fifteenMin: '15 min',
         successTitle: 'Brief received — we are on it.',
         successBody: 'Thanks for reaching out. A Novarise strategist will reply within 12 hours.',
         errors: { name: 'Please enter your name.', email: 'Please enter a valid email address.', budget: 'Please select a budget range.', details: 'Please share a few details (10+ characters).' }
@@ -101,7 +121,8 @@
         connect: 'Connect',
         made: 'Made for the Future of Web.',
         status: 'All systems operational · Available for New Projects',
-        copyright: '© 2026 Novarise.' }
+        copyright: '© 2026 Novarise.'
+      }
     },
     fr: {
       code: 'fr', label: 'FR', name: 'Français',
@@ -137,10 +158,13 @@
         title: 'La Preuve en',
         accent: 'Pixels.',
         desc: 'Des produits réels, des résultats mesurables. Découvrez une sélection de projets conçus pour performer.',
-        filters: { all: 'Tous', 'web-apps': 'Apps Web', ecommerce: 'E-Commerce', 'ui-ux': 'UI/UX', saas: 'SaaS' },
+        filters: { all: 'Tous', 'web-apps': 'Apps Web', ecommerce: 'E-Commerce', 'ui-ux': 'UI/UX', saas: 'SaaS', 'graphic-design': 'Graphisme' },
         live: 'Voir le Site',
         caseStudy: 'Étude de Cas',
-        empty: 'Aucun projet dans cette catégorie pour le moment.'
+        empty: 'Aucun projet dans cette catégorie pour le moment.',
+        subTypes: { logo: 'Logo', mockup: 'Maquette', poster: 'Affiche', print: 'Print' },
+        deliverables: 'Livrables',
+        zoom: 'Voir l’image'
       },
       process: {
         eyebrow: 'COMMENT NOUS DÉCOLLONS',
@@ -160,7 +184,20 @@
         accent: 'Validé par les Résultats.',
         prev: 'Avis précédent',
         next: 'Avis suivant',
-        empty: 'Aucun avis client pour le moment.'
+        empty: 'Aucun avis client pour le moment.',
+        add: 'Laisser un avis',
+        formTitle: 'Partagez votre expérience',
+        formDesc: 'Votre avis aide les autres à faire confiance à Novarise. Il sera publié après modération.',
+        name: 'Votre Nom',
+        role: 'Rôle / Entreprise',
+        rating: 'Votre Note',
+        comment: 'Votre Avis',
+        submit: 'Envoyer l’avis',
+        sending: 'Envoi…',
+        success: 'Merci ! Votre avis a été envoyé et sera visible après validation.',
+        errName: 'Veuillez saisir votre nom.',
+        errComment: 'Veuillez écrire un avis (10 caractères minimum).',
+        errRating: 'Veuillez sélectionner une note.'
       },
       contact: {
         eyebrow: 'DÉMARRER UNE CONVERSATION',
@@ -181,6 +218,10 @@
         book: 'Réserver une Consultation Gratuite de 15 Min',
         reply: 'Réponse garantie sous 12 heures.',
         emailUs: 'Nous écrire directement',
+        phoneLabel: 'Appel / WhatsApp',
+        locationLabel: 'Localisation',
+        replyLabel: 'Délai de Réponse',
+        fifteenMin: '15 min',
         successTitle: 'Brief reçu — nous nous en occupons.',
         successBody: 'Merci ! Un stratège Novarise vous répondra dans les 12 heures.',
         errors: { name: 'Veuillez saisir votre nom.', email: 'Veuillez saisir une adresse e-mail valide.', budget: 'Veuillez choisir un budget.', details: 'Décrivez votre projet (10 caractères minimum).' }
@@ -192,7 +233,8 @@
         connect: 'Contact',
         made: 'Conçu pour l’Avenir du Web.',
         status: 'Tous les systèmes opérationnels · Disponible pour nouveaux projets',
-        copyright: '© 2026 Novarise.' }
+        copyright: '© 2026 Novarise.'
+      }
     },
     ar: {
       code: 'ar', label: 'AR', name: 'العربية',
@@ -228,10 +270,13 @@
         title: 'الإثبات في',
         accent: 'التفاصيل.',
         desc: 'منتجات حقيقية ونتائج قابلة للقياس. استكشف مجموعة من الإطلاقات المصممة لتحقق الأداء.',
-        filters: { all: 'الكل', 'web-apps': 'تطبيقات الويب', ecommerce: 'التجارة الإلكترونية', 'ui-ux': 'واجهة وتجربة', saas: 'منصات SaaS' },
+        filters: { all: 'الكل', 'web-apps': 'تطبيقات الويب', ecommerce: 'التجارة الإلكترونية', 'ui-ux': 'واجهة وتجربة', saas: 'منصات SaaS', 'graphic-design': 'الإنفوغراف' },
         live: 'عرض الموقع',
         caseStudy: 'دراسة الحالة',
-        empty: 'لا توجد مشاريع في هذه الفئة حالياً.'
+        empty: 'لا توجد مشاريع في هذه الفئة حالياً.',
+        subTypes: { logo: 'شعار', mockup: 'موكاب', poster: 'ملصق', print: 'مطبوعات' },
+        deliverables: 'التسليمات',
+        zoom: 'عرض الصورة'
       },
       process: {
         eyebrow: 'كيف نرتقي',
@@ -251,7 +296,20 @@
         accent: 'بنتائج حقيقية.',
         prev: 'الرأي السابق',
         next: 'الرأي التالي',
-        empty: 'لا توجد آراء عملاء حالياً.'
+        empty: 'لا توجد آراء عملاء حالياً.',
+        add: 'أضف رأيك',
+        formTitle: 'شارك تجربتك',
+        formDesc: 'رأيك يساعد الآخرين على الثقة بـ Novarise. سيظهر بعد المراجعة.',
+        name: 'اسمك',
+        role: 'المنصب / الشركة',
+        rating: 'تقييمك',
+        comment: 'تعليقك',
+        submit: 'إرسال الرأي',
+        sending: 'جارٍ الإرسال…',
+        success: 'شكراً لك! تم إرسال رأيك وهو بانتظار الموافقة.',
+        errName: 'يرجى إدخال اسمك.',
+        errComment: 'يرجى كتابة رأي قصير (10 أحرف على الأقل).',
+        errRating: 'يرجى اختيار التقييم.'
       },
       contact: {
         eyebrow: 'لنبدأ الحوار',
@@ -272,6 +330,10 @@
         book: 'احجز استشارة مجانية لمدة 15 دقيقة',
         reply: 'نرد خلال 12 ساعة، بضمان.',
         emailUs: 'راسلنا مباشرة',
+        phoneLabel: 'اتصال / واتساب',
+        locationLabel: 'الموقع',
+        replyLabel: 'وقت الاستجابة',
+        fifteenMin: '15 دقيقة',
         successTitle: 'تم استلام طلبك — نحن على الأمر.',
         successBody: 'شكراً لتواصلك. سيرد عليك أحد استراتيجيي Novarise خلال 12 ساعة.',
         errors: { name: 'يرجى إدخال اسمك.', email: 'يرجى إدخال بريد إلكتروني صحيح.', budget: 'يرجى اختيار الميزانية.', details: 'يرجى كتابة تفاصيل المشروع (10 أحرف على الأقل).' }
@@ -283,61 +345,92 @@
         connect: 'تواصل',
         made: 'صُنع لمستقبل الويب.',
         status: 'جميع الأنظمة تعمل بكفاءة · متاحون لمشاريع جديدة',
-        copyright: '© 2026 Novarise.' }
+        copyright: '© 2026 Novarise.'
+      }
     }
   };
 
   const ADMIN_I18N = {
     en: {
-      dashboard: 'Overview', services: 'Services', projects: 'Projects', reviews: 'Testimonials', leads: 'Leads', settings: 'Settings',
+      dashboard: 'Overview', all: 'All', services: 'Services', projects: 'Projects', reviews: 'Reviews Moderation', leads: 'Leads', settings: 'Settings', contact: 'Contact Settings',
       title: 'Admin Dashboard', subtitle: 'Manage every part of your Novarise portfolio in real time.',
       loginTitle: 'Protected Access', loginDesc: 'Enter your admin password to manage content.', password: 'Password', unlock: 'Unlock Dashboard', wrongPass: 'Incorrect password. Please try again.',
-      backSite: 'View Website', logout: 'Lock Panel', stats: { services: 'Active Services', projects: 'Published Projects', reviews: 'Client Reviews', leads: 'New Inquiries' },
+      backSite: 'View Website', logout: 'Lock Panel', stats: { services: 'Active Services', projects: 'Published Projects', reviews: 'Approved Reviews', leads: 'New Inquiries', pending: 'Pending Reviews' },
       add: 'Add New', edit: 'Edit', delete: 'Delete', save: 'Save Changes', cancel: 'Cancel', confirmDelete: 'Delete this item permanently?',
-      fields: { status: 'Status', active: 'Active', draft: 'Draft', icon: 'Icon', tags: 'Tags (comma separated)', title: 'Title', description: 'Description', category: 'Category', image: 'Cover Image URL', upload: 'Upload Image', result: 'Client Result Badge', liveUrl: 'Live Project URL', caseUrl: 'Case Study URL', name: 'Client Name', company: 'Company', role: 'Role', rating: 'Star Rating', quote: 'Review Quote', initials: 'Avatar Initials', color: 'Avatar Color' },
+      fields: { status: 'Status', active: 'Active', draft: 'Draft', icon: 'Icon', tags: 'Tags (comma separated)', title: 'Title', description: 'Description', category: 'Category', image: 'Cover Image URL', upload: 'Upload Image', result: 'Client Result Badge', liveUrl: 'Live Project URL', caseUrl: 'Case Study URL', name: 'Client Name', company: 'Company', role: 'Role', rating: 'Star Rating', quote: 'Review / Comment', initials: 'Avatar Initials', color: 'Avatar Color', subType: 'Graphic Sub-type', deliverables: 'Deliverable Tags (comma separated)', featured: 'Featured', order: 'Order' },
       tabs: { content: 'Content', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'No inquiries yet. Submitted contact forms appear here.',
       settingsTitle: 'Settings & Data', changePass: 'Change Admin Password', currentPass: 'Current Password', newPass: 'New Password', savePass: 'Update Password', passUpdated: 'Password updated.', passMismatch: 'Current password is incorrect.',
       exportData: 'Export JSON Backup', importData: 'Import JSON', resetData: 'Reset Demo Data', resetConfirm: 'Reset all content to demo defaults?',
       saved: 'Saved successfully.', deleted: 'Deleted.', demoNotice: 'Client-side demo authentication — connect to a server for production.',
       noImage: 'No image', leadFrom: 'From', budget: 'Budget', message: 'Message', received: 'Received', noItems: 'Nothing here yet. Add your first item.',
-      itemsCount: 'items', liveSync: 'Changes sync instantly across all 3 languages'
+      itemsCount: 'items', liveSync: 'Changes sync instantly across all 3 languages',
+      approve: 'Approve', reject: 'Reject', pending: 'Pending', approved: 'Approved', rejected: 'Rejected', feature: 'Feature', unfeature: 'Unfeature', featured: 'Featured',
+      reviewStatus: 'Review status', source: 'Source', manual: 'Manual', visitor: 'Visitor submission',
+      contactSettings: 'Contact Settings', contactDesc: 'Edit the contact details and social links shown on the public website.',
+      cEmail: 'Primary Email', cPhone: 'Phone / WhatsApp', cLocation: 'Location / Availability Note', cResponse: 'Response-time Badge', cSocials: 'Social Links', saveContact: 'Save Contact Settings',
+      subTypes: { logo: 'Logo', mockup: 'Mockup', poster: 'Poster', print: 'Print' }, moveUp: 'Move up', moveDown: 'Move down'
     },
     fr: {
-      dashboard: 'Vue d’ensemble', services: 'Services', projects: 'Projets', reviews: 'Témoignages', leads: 'Demandes', settings: 'Paramètres',
+      dashboard: 'Vue d’ensemble', all: 'Tous', services: 'Services', projects: 'Projets', reviews: 'Modération des Avis', leads: 'Demandes', settings: 'Paramètres', contact: 'Coordonnées',
       title: 'Tableau de Bord Admin', subtitle: 'Gérez tout votre portfolio Novarise en temps réel.',
       loginTitle: 'Accès Protégé', loginDesc: 'Saisissez votre mot de passe administrateur.', password: 'Mot de passe', unlock: 'Déverrouiller', wrongPass: 'Mot de passe incorrect. Réessayez.',
-      backSite: 'Voir le Site', logout: 'Verrouiller', stats: { services: 'Services Actifs', projects: 'Projets Publiés', reviews: 'Avis Clients', leads: 'Nouvelles Demandes' },
+      backSite: 'Voir le Site', logout: 'Verrouiller', stats: { services: 'Services Actifs', projects: 'Projets Publiés', reviews: 'Avis Approuvés', leads: 'Nouvelles Demandes', pending: 'Avis en Attente' },
       add: 'Ajouter', edit: 'Modifier', delete: 'Supprimer', save: 'Enregistrer', cancel: 'Annuler', confirmDelete: 'Supprimer définitivement cet élément ?',
-      fields: { status: 'Statut', active: 'Actif', draft: 'Brouillon', icon: 'Icône', tags: 'Tags (séparés par des virgules)', title: 'Titre', description: 'Description', category: 'Catégorie', image: 'URL de l’image', upload: 'Importer une image', result: 'Badge de Résultat', liveUrl: 'URL du Projet', caseUrl: 'URL de l’Étude de Cas', name: 'Nom du Client', company: 'Entreprise', role: 'Fonction', rating: 'Note', quote: 'Citation', initials: 'Initiales', color: 'Couleur de l’Avatar' },
+      fields: { status: 'Statut', active: 'Actif', draft: 'Brouillon', icon: 'Icône', tags: 'Tags (séparés par des virgules)', title: 'Titre', description: 'Description', category: 'Catégorie', image: 'URL de l’image', upload: 'Importer une image', result: 'Badge de Résultat', liveUrl: 'URL du Projet', caseUrl: 'URL de l’Étude de Cas', name: 'Nom du Client', company: 'Entreprise', role: 'Fonction', rating: 'Note', quote: 'Avis / Commentaire', initials: 'Initiales', color: 'Couleur de l’Avatar', subType: 'Sous-type Graphique', deliverables: 'Livrables (séparés par des virgules)', featured: 'Mis en avant', order: 'Ordre' },
       tabs: { content: 'Contenu', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'Aucune demande pour le moment.',
       settingsTitle: 'Paramètres & Données', changePass: 'Changer le Mot de Passe', currentPass: 'Mot de Passe Actuel', newPass: 'Nouveau Mot de Passe', savePass: 'Mettre à Jour', passUpdated: 'Mot de passe mis à jour.', passMismatch: 'Le mot de passe actuel est incorrect.',
       exportData: 'Exporter JSON', importData: 'Importer JSON', resetData: 'Réinitialiser les Données', resetConfirm: 'Réinitialiser tout le contenu ?',
       saved: 'Enregistré.', deleted: 'Supprimé.', demoNotice: 'Authentification locale de démonstration — connectez un serveur en production.',
       noImage: 'Sans image', leadFrom: 'De', budget: 'Budget', message: 'Message', received: 'Reçu', noItems: 'Aucun élément. Ajoutez le premier.',
-      itemsCount: 'éléments', liveSync: 'Les modifications se synchronisent instantanément dans les 3 langues'
+      itemsCount: 'éléments', liveSync: 'Les modifications se synchronisent instantanément dans les 3 langues',
+      approve: 'Approuver', reject: 'Rejeter', pending: 'En attente', approved: 'Approuvé', rejected: 'Rejeté', feature: 'Mettre en avant', unfeature: 'Retirer', featured: 'Mis en avant',
+      reviewStatus: 'Statut de l’avis', source: 'Source', manual: 'Manuel', visitor: 'Avis visiteur',
+      contactSettings: 'Coordonnées du Site', contactDesc: 'Modifiez les coordonnées et liens sociaux affichés sur le site public.',
+      cEmail: 'E-mail Principal', cPhone: 'Téléphone / WhatsApp', cLocation: 'Localisation / Disponibilité', cResponse: 'Badge de Temps de Réponse', cSocials: 'Liens Sociaux', saveContact: 'Enregistrer les Coordonnées',
+      subTypes: { logo: 'Logo', mockup: 'Maquette', poster: 'Affiche', print: 'Print' }, moveUp: 'Monter', moveDown: 'Descendre'
     },
     ar: {
-      dashboard: 'نظرة عامة', services: 'الخدمات', projects: 'المشاريع', reviews: 'آراء العملاء', leads: 'الاستفسارات', settings: 'الإعدادات',
+      dashboard: 'نظرة عامة', all: 'الكل', services: 'الخدمات', projects: 'المشاريع', reviews: 'إدارة الآراء', leads: 'الاستفسارات', settings: 'الإعدادات', contact: 'بيانات التواصل',
       title: 'لوحة تحكم الإدارة', subtitle: 'أدر محتوى موقع Novarise بالكامل في الوقت الفعلي.',
       loginTitle: 'دخول محمي', loginDesc: 'أدخل كلمة مرور الإدارة لإدارة المحتوى.', password: 'كلمة المرور', unlock: 'فتح اللوحة', wrongPass: 'كلمة المرور غير صحيحة. حاول مجدداً.',
-      backSite: 'عرض الموقع', logout: 'قفل اللوحة', stats: { services: 'الخدمات النشطة', projects: 'المشاريع المنشورة', reviews: 'آراء العملاء', leads: 'الاستفسارات الجديدة' },
+      backSite: 'عرض الموقع', logout: 'قفل اللوحة', stats: { services: 'الخدمات النشطة', projects: 'المشاريع المنشورة', reviews: 'الآراء المعتمدة', leads: 'الاستفسارات الجديدة', pending: 'آراء بانتظار المراجعة' },
       add: 'إضافة جديد', edit: 'تعديل', delete: 'حذف', save: 'حفظ التغييرات', cancel: 'إلغاء', confirmDelete: 'هل تريد حذف هذا العنصر نهائياً؟',
-      fields: { status: 'الحالة', active: 'نشط', draft: 'مسودة', icon: 'الأيقونة', tags: 'الوسوم (مفصولة بفاصلة)', title: 'العنوان', description: 'الوصف', category: 'الفئة', image: 'رابط الصورة', upload: 'رفع صورة', result: 'شارة النتيجة', liveUrl: 'رابط المشروع المباشر', caseUrl: 'رابط دراسة الحالة', name: 'اسم العميل', company: 'الشركة', role: 'المنصب', rating: 'التقييم بالنجوم', quote: 'نص الرأي', initials: 'أحرف الاسم', color: 'لون الصورة الرمزية' },
+      fields: { status: 'الحالة', active: 'نشط', draft: 'مسودة', icon: 'الأيقونة', tags: 'الوسوم (مفصولة بفاصلة)', title: 'العنوان', description: 'الوصف', category: 'الفئة', image: 'رابط الصورة', upload: 'رفع صورة', result: 'شارة النتيجة', liveUrl: 'رابط المشروع المباشر', caseUrl: 'رابط دراسة الحالة', name: 'اسم العميل', company: 'الشركة', role: 'المنصب', rating: 'التقييم بالنجوم', quote: 'الرأي / التعليق', initials: 'أحرف الاسم', color: 'لون الصورة الرمزية', subType: 'نوع التصميم', deliverables: 'وسوم التسليمات (مفصولة بفاصلة)', featured: 'مميز', order: 'الترتيب' },
       tabs: { content: 'المحتوى', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'لا توجد استفسارات بعد. تظهر هنا نماذج التواصل المرسلة.',
       settingsTitle: 'الإعدادات والبيانات', changePass: 'تغيير كلمة المرور', currentPass: 'كلمة المرور الحالية', newPass: 'كلمة المرور الجديدة', savePass: 'تحديث كلمة المرور', passUpdated: 'تم تحديث كلمة المرور.', passMismatch: 'كلمة المرور الحالية غير صحيحة.',
       exportData: 'تصدير نسخة JSON', importData: 'استيراد JSON', resetData: 'استعادة البيانات التجريبية', resetConfirm: 'هل تريد استعادة كل المحتوى للوضع الافتراضي؟',
       saved: 'تم الحفظ بنجاح.', deleted: 'تم الحذف.', demoNotice: 'مصادقة محلية للعرض التجريبي — اربطها بخادم في الإنتاج.',
       noImage: 'لا توجد صورة', leadFrom: 'من', budget: 'الميزانية', message: 'الرسالة', received: 'تاريخ الاستلام', noItems: 'لا يوجد شيء بعد. أضف أول عنصر.',
-      itemsCount: 'عناصر', liveSync: 'تظهر التعديلات فوراً في اللغات الثلاث'
+      itemsCount: 'عناصر', liveSync: 'تظهر التعديلات فوراً في اللغات الثلاث',
+      approve: 'اعتماد', reject: 'رفض', pending: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض', feature: 'تمييز', unfeature: 'إلغاء التمييز', featured: 'مميز',
+      reviewStatus: 'حالة الرأي', source: 'المصدر', manual: 'يدوي', visitor: 'رأي زائر',
+      contactSettings: 'إعدادات التواصل', contactDesc: 'عدّل بيانات التواصل وروابط التواصل الاجتماعي الظاهرة في الموقع.',
+      cEmail: 'البريد الإلكتروني الأساسي', cPhone: 'الهاتف / واتساب', cLocation: 'الموقع / ملاحظة التوفر', cResponse: 'شارة وقت الاستجابة', cSocials: 'روابط التواصل الاجتماعي', saveContact: 'حفظ إعدادات التواصل',
+      subTypes: { logo: 'شعار', mockup: 'موكاب', poster: 'ملصق', print: 'مطبوعات' }, moveUp: 'تحريك للأعلى', moveDown: 'تحريك للأسفل'
     }
   };
 
+  const defaultContact = () => ({
+    email: 'hello@novarise.studio',
+    phone: '+212 6 00 00 00 00',
+    whatsapp: 'https://wa.me/212600000000',
+    location: { en: 'Remote worldwide · Based in Morocco', fr: 'À distance partout · Basé au Maroc', ar: 'عن بُعد حول العالم · مقرّنا المغرب' },
+    responseTime: { en: 'We reply within 12 hours, guaranteed.', fr: 'Réponse garantie sous 12 heures.', ar: 'نرد خلال 12 ساعة، بضمان.' },
+    socials: {
+      github: 'https://github.com/novarise',
+      linkedin: 'https://www.linkedin.com/company/novarise',
+      x: 'https://x.com/novarise',
+      behance: 'https://www.behance.net/novarise'
+    }
+  });
+
   const seed = () => ({
-    version: 2,
+    version: 3,
     adminPassword: DEFAULT_PASSWORD,
+    settings: { contact: defaultContact() },
     services: [
       {
         id: 'svc-1', icon: 'Code2', status: 'active', tags: ['React', 'Next.js', 'Full-Stack'],
@@ -378,7 +471,7 @@
     ],
     projects: [
       {
-        id: 'prj-1', category: 'web-apps', image: 'img/work-fintrail.svg',
+        id: 'prj-1', category: 'web-apps', image: 'img/work-fintrail.svg', order: 0,
         tags: ['Next.js', 'TypeScript', 'Node.js'],
         result: { en: '+150% Sales', fr: '+150% de Ventes', ar: '+150% في المبيعات' },
         liveUrl: 'https://example.com/fintrail', caseUrl: 'https://example.com/fintrail-case',
@@ -390,7 +483,7 @@
         }
       },
       {
-        id: 'prj-2', category: 'ecommerce', image: 'img/work-atelier.svg',
+        id: 'prj-2', category: 'ecommerce', image: 'img/work-atelier.svg', order: 1,
         tags: ['Next.js', 'Stripe', 'Tailwind'],
         result: { en: '0.4s Page Load', fr: 'Chargement 0,4s', ar: 'تحميل خلال 0.4 ث' },
         liveUrl: 'https://example.com/atelier', caseUrl: 'https://example.com/atelier-case',
@@ -402,7 +495,7 @@
         }
       },
       {
-        id: 'prj-3', category: 'ui-ux', image: 'img/work-orbit.svg',
+        id: 'prj-3', category: 'ui-ux', image: 'img/work-orbit.svg', order: 2,
         tags: ['Figma', 'Design System', 'Prototype'],
         result: { en: '4.9★ User Rating', fr: 'Note Utilisateurs 4,9★', ar: 'تقييم المستخدمين 4.9★' },
         liveUrl: 'https://example.com/orbit', caseUrl: 'https://example.com/orbit-case',
@@ -414,7 +507,7 @@
         }
       },
       {
-        id: 'prj-4', category: 'saas', image: 'img/work-cloudforge.svg',
+        id: 'prj-4', category: 'saas', image: 'img/work-cloudforge.svg', order: 3,
         tags: ['React', 'Docker', 'PostgreSQL'],
         result: { en: '99.99% Uptime', fr: '99,99% Disponibilité', ar: 'جاهزية 99.99%' },
         liveUrl: 'https://example.com/cloudforge', caseUrl: 'https://example.com/cloudforge-case',
@@ -426,7 +519,7 @@
         }
       },
       {
-        id: 'prj-5', category: 'saas', image: 'img/work-nova.svg',
+        id: 'prj-5', category: 'saas', image: 'img/work-nova.svg', order: 4,
         tags: ['Next.js', 'Python', 'AWS'],
         result: { en: '10x Faster Reporting', fr: 'Rapports 10x plus Rapides', ar: 'تقارير أسرع 10 مرات' },
         liveUrl: 'https://example.com/nova', caseUrl: 'https://example.com/nova-case',
@@ -438,7 +531,7 @@
         }
       },
       {
-        id: 'prj-6', category: 'web-apps', image: 'img/work-pulse.svg',
+        id: 'prj-6', category: 'web-apps', image: 'img/work-pulse.svg', order: 5,
         tags: ['React', 'Tailwind', 'Vercel'],
         result: { en: 'Lighthouse 100', fr: 'Lighthouse 100', ar: 'لايتهاوس 100' },
         liveUrl: 'https://example.com/pulse', caseUrl: 'https://example.com/pulse-case',
@@ -448,11 +541,50 @@
           fr: 'Moteur de réservation instantané avec gestion des fuseaux et rappels automatisés.',
           ar: 'محرك حجوزات فوري يدعم المناطق الزمنية والتذكيرات التلقائية وتجربة دفع بلا تعقيد.'
         }
+      },
+      {
+        id: 'prj-7', category: 'graphic-design', subType: 'logo', image: 'img/work-nova.svg', order: 6,
+        tags: ['Brand Identity', 'Vector', 'Guidelines'],
+        deliverables: ['Logo suite', 'Color system', 'Brand guide'],
+        result: { en: 'Full Brand Identity', fr: 'Identité Complète', ar: 'هوية بصرية كاملة' },
+        liveUrl: '', caseUrl: '',
+        title: { en: 'NovaRise Brand Mark', fr: 'Marque NovaRise', ar: 'شعار وهوية NovaRise' },
+        description: {
+          en: 'A bold neon identity system with logo variants, color rules, and social-ready assets for a tech studio.',
+          fr: 'Un système d’identité néon audacieux avec variantes de logo, règles couleur et assets sociaux.',
+          ar: 'نظام هوية نيون جريء يتضمن نسخ الشعار وقواعد الألوان وأصول جاهزة للسوشيال.'
+        }
+      },
+      {
+        id: 'prj-8', category: 'graphic-design', subType: 'poster', image: 'img/work-orbit.svg', order: 7,
+        tags: ['Poster', 'Campaign', 'Social'],
+        deliverables: ['Poster A2', 'Social cutdowns', 'Print-ready PDF'],
+        result: { en: 'Campaign Launch Kit', fr: 'Kit de Lancement', ar: 'حزمة إطلاق حملة' },
+        liveUrl: '', caseUrl: '',
+        title: { en: 'Orbit Launch Poster', fr: 'Affiche Lancement Orbit', ar: 'ملصق إطلاق Orbit' },
+        description: {
+          en: 'High-impact launch poster and social adaptations built around a dark neon visual language.',
+          fr: 'Affiche de lancement à fort impact et déclinaisons sociales dans un univers néon sombre.',
+          ar: 'ملصق إطلاق عالي التأثير مع نسخ للسوشيال بلغة بصرية نيون داكنة.'
+        }
+      },
+      {
+        id: 'prj-9', category: 'graphic-design', subType: 'mockup', image: 'img/work-atelier.svg', order: 8,
+        tags: ['Packaging', '3D Mockup', 'Print'],
+        deliverables: ['Box packaging', 'Sleeve design', '3D mockups'],
+        result: { en: 'Retail Ready Pack', fr: 'Pack Prêt Commerce', ar: 'تغليف جاهز للتجزئة' },
+        liveUrl: '', caseUrl: '',
+        title: { en: 'Atelier Packaging Set', fr: 'Packaging Atelier', ar: 'تغليف Atelier' },
+        description: {
+          en: 'Premium packaging and print mockups with angled presentation and production-ready specifications.',
+          fr: 'Packaging premium et mockups print avec présentation inclinée et specs prêtes pour impression.',
+          ar: 'تغليف فاخر ونماذج مطبوعات بزوايا عرض احترافية ومواصفات جاهزة للطباعة.'
+        }
       }
     ],
     testimonials: [
       {
-        id: 'tst-1', name: 'Amelia Mercer', company: 'Fintrail', initials: 'AM', color: '#7B5CFF', rating: 5,
+        id: 'tst-1', name: 'Amelia Mercer', company: 'Fintrail', initials: 'AM', color: '#7B5CFF', rating: 5, status: 'approved', featured: true, source: 'manual', createdAt: '2026-01-10T10:00:00Z',
         role: { en: 'Founder & CEO', fr: 'Fondatrice & CEO', ar: 'المؤسسة والمديرة التنفيذية' },
         quote: {
           en: 'Novarise transformed our business. Our new platform loads in under 0.4s and sales jumped 150% in two months. Their craft and communication are exceptional.',
@@ -461,7 +593,7 @@
         }
       },
       {
-        id: 'tst-2', name: 'Julien Laurent', company: 'Atelier Nord', initials: 'JL', color: '#38BDF8', rating: 5,
+        id: 'tst-2', name: 'Julien Laurent', company: 'Atelier Nord', initials: 'JL', color: '#38BDF8', rating: 5, status: 'approved', featured: false, source: 'manual', createdAt: '2026-01-12T10:00:00Z',
         role: { en: 'Managing Director', fr: 'Directeur Général', ar: 'المدير العام' },
         quote: {
           en: 'They engineered a storefront that is both stunning and blisteringly fast. Checkout friction disappeared and mobile revenue more than doubled.',
@@ -470,7 +602,7 @@
         }
       },
       {
-        id: 'tst-3', name: 'Sara Kheir', company: 'Orbit Health', initials: 'SK', color: '#F59E0B', rating: 5,
+        id: 'tst-3', name: 'Sara Kheir', company: 'Orbit Health', initials: 'SK', color: '#F59E0B', rating: 5, status: 'approved', featured: false, source: 'manual', createdAt: '2026-01-14T10:00:00Z',
         role: { en: 'Head of Product', fr: 'Responsable Produit', ar: 'مديرة المنتج' },
         quote: {
           en: 'From discovery to launch, Novarise felt like an extension of our team. Their design system gave our product a whole new identity.',
@@ -479,7 +611,7 @@
         }
       },
       {
-        id: 'tst-4', name: 'Daniel Novak', company: 'CloudForge', initials: 'DN', color: '#34D399', rating: 5,
+        id: 'tst-4', name: 'Daniel Novak', company: 'CloudForge', initials: 'DN', color: '#34D399', rating: 5, status: 'approved', featured: false, source: 'manual', createdAt: '2026-01-16T10:00:00Z',
         role: { en: 'CTO', fr: 'Directeur Technique', ar: 'المدير التقني' },
         quote: {
           en: 'Rare to find a studio that cares equally about architecture and aesthetics. Lighthouse 100 across the board and a flawless handover.',
@@ -499,21 +631,73 @@
   }
   const emptyTr = () => ({ en: '', fr: '', ar: '' });
 
+  function normalizeContact(input) {
+    const d = defaultContact();
+    const c = (input && typeof input === 'object') ? input : {};
+    const loc = c.location && typeof c.location === 'object' ? c.location : { en: c.location || d.location.en, fr: d.location.fr, ar: d.location.ar };
+    const rt = c.responseTime && typeof c.responseTime === 'object' ? c.responseTime : { en: c.responseTime || d.responseTime.en, fr: d.responseTime.fr, ar: d.responseTime.ar };
+    return {
+      ...d,
+      ...c,
+      location: { ...d.location, ...loc },
+      responseTime: { ...d.responseTime, ...rt },
+      socials: { ...d.socials, ...(c.socials || {}) }
+    };
+  }
+
+  function normalizeProject(p, i) {
+    const d = { id: 'prj-' + (i + 1), category: 'web-apps', image: '', tags: [], deliverables: [], result: emptyTr(), liveUrl: '', caseUrl: '', title: emptyTr(), description: emptyTr(), subType: 'logo', order: i };
+    const out = { ...d, ...(p || {}) };
+    out.order = Number(out.order) || i;
+    out.tags = Array.isArray(out.tags) ? out.tags : [];
+    out.deliverables = Array.isArray(out.deliverables) ? out.deliverables : [];
+    out.title = typeof out.title === 'string' ? { en: out.title, fr: out.title, ar: out.title } : { ...emptyTr(), ...(out.title || {}) };
+    out.description = typeof out.description === 'string' ? { en: out.description, fr: out.description, ar: out.description } : { ...emptyTr(), ...(out.description || {}) };
+    out.result = typeof out.result === 'string' ? { en: out.result, fr: out.result, ar: out.result } : { ...emptyTr(), ...(out.result || {}) };
+    if (out.category !== 'graphic-design') delete out.subType;
+    else out.subType = SUB_VALID(out.subType);
+    return out;
+  }
+
+  function SUB_VALID(st) {
+    return ['logo', 'mockup', 'poster', 'print'].includes(st) ? st : 'logo';
+  }
+
+  function normalizeReview(r, i) {
+    const d = { id: 'tst-' + (i + 1), name: '', company: '', initials: '', color: '#7B5CFF', rating: 5, status: 'approved', featured: false, source: 'manual', createdAt: new Date().toISOString(), role: emptyTr(), quote: emptyTr() };
+    const out = { ...d, ...(r || {}) };
+    out.rating = Math.max(1, Math.min(5, Number(out.rating) || 5));
+    out.status = ['pending', 'approved', 'rejected'].includes(out.status) ? out.status : 'approved';
+    out.source = out.source === 'visitor' ? 'visitor' : 'manual';
+    out.featured = !!out.featured;
+    out.role = typeof out.role === 'string' ? { en: out.role, fr: out.role, ar: out.role } : { ...emptyTr(), ...(out.role || {}) };
+    out.quote = typeof out.quote === 'string' ? { en: out.quote, fr: out.quote, ar: out.quote } : { ...emptyTr(), ...(out.quote || {}) };
+    out.initials = out.initials || (out.name || 'N').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return out;
+  }
+
+  function normalizeData(data) {
+    const base = seed();
+    const d = data || {};
+    return {
+      ...base,
+      ...d,
+      adminPassword: d.adminPassword || DEFAULT_PASSWORD,
+      settings: { ...base.settings, ...(d.settings || {}), contact: normalizeContact((d.settings && d.settings.contact) || d.contact) },
+      services: Array.isArray(d.services) ? d.services : base.services,
+      projects: (Array.isArray(d.projects) ? d.projects : base.projects).map(normalizeProject),
+      testimonials: (Array.isArray(d.testimonials) ? d.testimonials : base.testimonials).map(normalizeReview),
+      leads: Array.isArray(d.leads) ? d.leads : []
+    };
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return seed();
-      const parsed = JSON.parse(raw);
-      return {
-        ...seed(),
-        ...parsed,
-        services: Array.isArray(parsed.services) ? parsed.services : seed().services,
-        projects: Array.isArray(parsed.projects) ? parsed.projects : seed().projects,
-        testimonials: Array.isArray(parsed.testimonials) ? parsed.testimonials : seed().testimonials,
-        leads: Array.isArray(parsed.leads) ? parsed.leads : []
-      };
+      if (!raw) return normalizeData(seed());
+      return normalizeData(JSON.parse(raw));
     } catch (e) {
-      return seed();
+      return normalizeData(seed());
     }
   }
   function save(data) {
@@ -527,7 +711,7 @@
   }
 
   window.NV = {
-    I18N, ADMIN_I18N, seed, load, save, tr, clone, emptyTr,
+    I18N, ADMIN_I18N, seed, load, save, tr, clone, emptyTr, normalizeData,
     asset, BASE, DEFAULT_PASSWORD, STORAGE_KEY
   };
 })();

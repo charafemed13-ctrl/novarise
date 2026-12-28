@@ -20,7 +20,14 @@
     const [errors, setErrors] = useState({});
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
+    const [reviewForm, setReviewForm] = useState({ name: '', role: '', rating: 5, comment: '' });
+    const [reviewErrors, setReviewErrors] = useState({});
+    const [reviewSending, setReviewSending] = useState(false);
+    const [reviewSent, setReviewSent] = useState(false);
+    const [reviewOpen, setReviewOpen] = useState(false);
+    const [lightbox, setLightbox] = useState(null);
     const lastSubmit = useRef(0);
+    const lastReviewSubmit = useRef(0);
 
     const t = NV.I18N[lang] || NV.I18N.en;
     const L = v => NV.tr(v, lang);
@@ -47,8 +54,12 @@
     }, []);
 
     const services = useMemo(() => data.services.filter(s => s.status !== 'draft'), [data.services]);
-    const projects = useMemo(() => filter === 'all' ? data.projects : data.projects.filter(p => p.category === filter), [data.projects, filter]);
-    const reviews = data.testimonials || [];
+    const projects = useMemo(() => {
+      const list = (data.projects || []).slice().sort((a,b) => (a.order||0)-(b.order||0));
+      return filter === 'all' ? list : list.filter(p => p.category === filter);
+    }, [data.projects, filter]);
+    const reviews = useMemo(() => (data.testimonials || []).filter(r => (r.status || 'approved') === 'approved').sort((a,b)=> Number(!!b.featured) - Number(!!a.featured)), [data.testimonials]);
+    const contact = (data.settings && data.settings.contact) || { email: 'hello@novarise.studio', phone: '', location: {}, responseTime: {}, socials: {} };
     const maxReview = Math.max(0, reviews.length - perView);
     const safeReviewIdx = Math.min(reviewIdx, maxReview);
 
@@ -78,9 +89,46 @@
       }, 550);
     };
 
+    useEffect(() => {
+      if (!lightbox) return;
+      const onKey = e => { if (e.key === 'Escape') setLightbox(null); };
+      document.addEventListener('keydown', onKey);
+      document.body.style.overflow = 'hidden';
+      return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    }, [lightbox]);
+
     const bookCall = () => {
-      const subject = encodeURIComponent('Novarise — 15-Min Free Consultation');
-      window.location.href = `mailto:hello@novarise.studio?subject=${subject}`;
+      const subject = encodeURIComponent('Novarise - 15-Min Free Consultation');
+      window.location.href = 'mailto:' + (contact.email || 'hello@novarise.studio') + '?subject=' + subject;
+    };
+
+    const submitReview = e => {
+      if (e) e.preventDefault();
+      if (Date.now() - lastReviewSubmit.current < 250) return;
+      lastReviewSubmit.current = Date.now();
+      const err = {};
+      if (reviewForm.name.trim().length < 2) err.name = t.reviews.errName;
+      if (reviewForm.comment.trim().length < 10) err.comment = t.reviews.errComment;
+      if (!(Number(reviewForm.rating) >= 1 && Number(reviewForm.rating) <= 5)) err.rating = t.reviews.errRating;
+      setReviewErrors(err);
+      if (Object.keys(err).length) return;
+      setReviewSending(true);
+      setTimeout(() => {
+        const name = reviewForm.name.trim();
+        const item = {
+          id: 'tst-' + Date.now(), name,
+          company: '',
+          initials: name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase() || 'NV',
+          color: '#7B5CFF', rating: Number(reviewForm.rating),
+          role: { en: reviewForm.role.trim(), fr: reviewForm.role.trim(), ar: reviewForm.role.trim() },
+          quote: { en: reviewForm.comment.trim(), fr: reviewForm.comment.trim(), ar: reviewForm.comment.trim() },
+          status: 'pending', featured: false, source: 'visitor', createdAt: new Date().toISOString()
+        };
+        setData({ ...data, testimonials: [item, ...(data.testimonials || [])] });
+        setReviewSending(false);
+        setReviewSent(true);
+        setReviewForm({ name: '', role: '', rating: 5, comment: '' });
+      }, 450);
     };
 
     return (
@@ -238,22 +286,49 @@
                 </div>
               </Reveal>
 
+              {filter === 'graphic-design' && (
+                <Reveal className="graphic-banner">
+                  <div className="graphic-banner-icon"><Icon name="Palette" size={28} /></div>
+                  <div>
+                    <h3>{t.work.filters['graphic-design']}</h3>
+                    <p>{t.work.desc}</p>
+                  </div>
+                  <div className="graphic-banner-tags">
+                    {Object.values(t.work.subTypes).map(lbl => <span key={lbl}>{lbl}</span>)}
+                  </div>
+                </Reveal>
+              )}
+
               {projects.length === 0 ? (
                 <p className="empty-state">{t.work.empty}</p>
               ) : (
-                <motion.div layout className="work-grid">
+                <motion.div layout className={`work-grid ${filter === 'graphic-design' ? 'work-grid--graphic' : ''}`}>
                   <AnimatePresence mode="popLayout">
                     {projects.map((p, i) => {
                       const imgSrc = /^(https?:|data:)/.test(p.image || '') ? p.image : NV.asset(p.image || 'img/work-fintrail.svg');
+                      const isGraphic = p.category === 'graphic-design';
+                      const sub = p.subType || 'logo';
+                      const ratioClass = isGraphic ? `graphic-ratio--${sub}` : '';
                       return (
-                        <motion.article layout key={p.id} className="work-card"
+                        <motion.article layout key={p.id} className={`work-card ${isGraphic ? 'work-card--graphic' : ''}`}
                           initial={{ opacity: 0, y: 24, scale: 0.98 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.96 }}
                           transition={{ duration: 0.4, delay: Math.min(i * 0.05, 0.25) }}>
-                          <div className="work-cover">
+                          <div className={`work-cover ${isGraphic ? 'work-cover--graphic ' + ratioClass : ''}`}
+                            onClick={() => isGraphic && setLightbox({ src: imgSrc, title: L(p.title), desc: L(p.description), subType: t.work.subTypes[sub] || sub, deliverables: p.deliverables || [] })}
+                            style={isGraphic ? { cursor: 'zoom-in' } : undefined}>
                             <img src={imgSrc} alt={L(p.title)} loading="lazy" />
                             <span className="work-result"><Icon name="TrendingUp" size={13} /> {L(p.result)}</span>
+                            {isGraphic && (
+                              <>
+                                <span className="graphic-sub-badge">{t.work.subTypes[sub] || sub}</span>
+                                <button type="button" className="graphic-zoom" aria-label={t.work.zoom}
+                                  onClick={e => { e.stopPropagation(); setLightbox({ src: imgSrc, title: L(p.title), desc: L(p.description), subType: t.work.subTypes[sub] || sub, deliverables: p.deliverables || [] }); }}>
+                                  <Icon name="Maximize2" size={16} />
+                                </button>
+                              </>
+                            )}
                           </div>
                           <div className="work-body">
                             <div className="work-meta">
@@ -262,6 +337,12 @@
                             </div>
                             <h3>{L(p.title)}</h3>
                             <p>{L(p.description)}</p>
+                            {isGraphic && Array.isArray(p.deliverables) && p.deliverables.length > 0 && (
+                              <div className="deliverable-row">
+                                <small>{t.work.deliverables}:</small>
+                                {p.deliverables.map((d, k) => <span key={k}>{d}</span>)}
+                              </div>
+                            )}
                             <div className="work-actions">
                               {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn--glass btn--xs">{t.work.live} <Icon name="ExternalLink" size={14} className="flip-rtl" /></a>}
                               {p.caseUrl && <a href={p.caseUrl} target="_blank" rel="noopener noreferrer" className="learn-link">{t.work.caseStudy} <Icon name="ArrowRight" size={15} className="flip-rtl" /></a>}
@@ -328,7 +409,7 @@
                     transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
                     {reviews.map(r => (
                       <article className="review-card" key={r.id}>
-                        <span className="quote-mark" aria-hidden="true">“</span>
+                        <span className="quote-mark" aria-hidden="true">&ldquo;</span>
                         <div className="review-stars" aria-label={`${r.rating} / 5`}>
                           {'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}
                         </div>
@@ -337,7 +418,7 @@
                           <span className="avatar" style={{ background: `linear-gradient(135deg, ${r.color || '#7B5CFF'}, #38BDF8)` }}>{r.initials || r.name.slice(0, 2)}</span>
                           <div>
                             <strong>{r.name}</strong>
-                            <small>{L(r.role)} · {r.company}</small>
+                            <small>{L(r.role)}{L(r.role) && r.company ? " · " : ""}{r.company}</small>
                           </div>
                         </div>
                       </article>
@@ -353,6 +434,63 @@
                   ))}
                 </div>
               )}
+              <div className="review-cta-bar">
+                <button type="button" className="btn btn--glass" onClick={() => { setReviewOpen(!reviewOpen); setReviewSent(false); }}>
+                  <Icon name="MessageSquarePlus" size={18} />
+                  <span>{t.reviews.add}</span>
+                </button>
+              </div>
+              <AnimatePresence>
+                {reviewOpen && (
+                  <motion.div className="review-form-wrap" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}>
+                    <form className="review-form glass-panel" onSubmit={submitReview} noValidate>
+                      <h3>{t.reviews.formTitle}</h3>
+                      <p className="review-form-desc">{t.reviews.formDesc}</p>
+                      <div className="form-row">
+                        <div className={`field ${reviewErrors.name ? 'has-error' : ''}`}>
+                          <label>{t.reviews.name}</label>
+                          <input value={reviewForm.name} onChange={e => setReviewForm({ ...reviewForm, name: e.target.value })} placeholder={t.reviews.name} />
+                          {reviewErrors.name && <span className="field-error">{reviewErrors.name}</span>}
+                        </div>
+                        <div className="field">
+                          <label>{t.reviews.role}</label>
+                          <input value={reviewForm.role} onChange={e => setReviewForm({ ...reviewForm, role: e.target.value })} placeholder={t.reviews.role} />
+                        </div>
+                      </div>
+                      <div className="field">
+                        <label>{t.reviews.rating}</label>
+                        <div className="star-picker" role="radiogroup" aria-label={t.reviews.rating}>
+                          {[1,2,3,4,5].map(n => (
+                            <button key={n} type="button" className={`star-pick ${Number(reviewForm.rating) >= n ? 'is-active' : ''}`}
+                              aria-checked={Number(reviewForm.rating) === n} role="radio"
+                              onClick={() => setReviewForm({ ...reviewForm, rating: n })}>&#9733;</button>
+                          ))}
+                          <span className="star-pick-value">{reviewForm.rating}/5</span>
+                        </div>
+                        {reviewErrors.rating && <span className="field-error">{reviewErrors.rating}</span>}
+                      </div>
+                      <div className={`field ${reviewErrors.comment ? 'has-error' : ''}`}>
+                        <label>{t.reviews.comment}</label>
+                        <textarea rows="4" value={reviewForm.comment} onChange={e => setReviewForm({ ...reviewForm, comment: e.target.value })} placeholder={t.reviews.comment} />
+                        {reviewErrors.comment && <span className="field-error">{reviewErrors.comment}</span>}
+                      </div>
+                      <div className="review-form-actions">
+                        <button type="button" className="btn btn--glass btn--sm" onClick={() => setReviewOpen(false)}>{NV.ADMIN_I18N[lang].cancel}</button>
+                        <button type="button" className="btn btn--primary btn--sm" disabled={reviewSending} onClick={submitReview}>
+                          <span>{reviewSending ? t.reviews.sending : t.reviews.submit}</span>
+                          <Icon name="Send" size={15} className="flip-rtl" />
+                        </button>
+                      </div>
+                      {reviewSent && (
+                        <div className="form-success" role="status">
+                          <span className="success-icon"><Icon name="Check" size={16} /></span>
+                          <div><p>{t.reviews.success}</p></div>
+                        </div>
+                      )}
+                    </form>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </section>
 
@@ -366,17 +504,29 @@
                   <p className="section-desc">{t.contact.desc}</p>
 
                   <div className="contact-details">
-                    <a href="mailto:hello@novarise.studio" className="contact-detail">
+                    <a href={`mailto:${contact.email || 'hello@novarise.studio'}`} className="contact-detail">
                       <span className="contact-detail-icon"><Icon name="Mail" size={18} /></span>
-                      <div><small>{t.contact.emailUs}</small><strong>hello@novarise.studio</strong></div>
+                      <div><small>{t.contact.emailUs}</small><strong dir="ltr">{contact.email || 'hello@novarise.studio'}</strong></div>
                     </a>
+                    {contact.phone && (
+                      <a href={contact.whatsapp || `tel:${String(contact.phone).replace(/\s+/g, '')}`} target="_blank" rel="noopener noreferrer" className="contact-detail">
+                        <span className="contact-detail-icon contact-detail-icon--cyan"><Icon name="Phone" size={18} /></span>
+                        <div><small>{t.contact.phoneLabel}</small><strong dir="ltr">{contact.phone}</strong></div>
+                      </a>
+                    )}
                     <button type="button" className="contact-detail w-full text-start" onClick={bookCall}>
                       <span className="contact-detail-icon contact-detail-icon--cyan"><Icon name="CalendarClock" size={18} /></span>
-                      <div><small>{t.contact.book}</small><strong>15 min · {t.nav.status}</strong></div>
+                      <div><small>{t.contact.book}</small><strong>{t.contact.fifteenMin || '15 min'}</strong></div>
                     </button>
+                    {L(contact.location) && (
+                      <div className="contact-detail">
+                        <span className="contact-detail-icon contact-detail-icon--purple"><Icon name="MapPin" size={18} /></span>
+                        <div><small>{t.contact.locationLabel}</small><strong>{L(contact.location)}</strong></div>
+                      </div>
+                    )}
                     <div className="contact-detail">
                       <span className="contact-detail-icon contact-detail-icon--amber"><Icon name="Zap" size={18} /></span>
-                      <div><small>{t.contact.reply}</small><strong>12h / 7d</strong></div>
+                      <div><small>{t.contact.replyLabel || t.contact.reply}</small><strong>{L(contact.responseTime) || t.contact.reply}</strong></div>
                     </div>
                   </div>
                 </div>
@@ -453,13 +603,15 @@
             </div>
             <div className="footer-col">
               <h4>{t.footer.connect}</h4>
-              <a href="mailto:hello@novarise.studio">hello@novarise.studio</a>
+              <a href={`mailto:${contact.email || 'hello@novarise.studio'}`} dir="ltr">{contact.email || 'hello@novarise.studio'}</a>
+              {contact.phone && <a href={contact.whatsapp || `tel:${String(contact.phone).replace(/\s+/g, '')}`} dir="ltr">{contact.phone}</a>}
               <div className="socials">
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icon name="Github" size={17} /></a>
-                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Icon name="Linkedin" size={17} /></a>
-                <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X"><Icon name="Twitter" size={17} /></a>
-                <a href="https://behance.net" target="_blank" rel="noopener noreferrer" aria-label="Behance"><span className="behance-mark">Bē</span></a>
+                {contact.socials?.github && <a href={contact.socials.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icon name="Github" size={17} /></a>}
+                {contact.socials?.linkedin && <a href={contact.socials.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Icon name="Linkedin" size={17} /></a>}
+                {contact.socials?.x && <a href={contact.socials.x} target="_blank" rel="noopener noreferrer" aria-label="Twitter / X"><Icon name="Twitter" size={17} /></a>}
+                <a href="https://behance.net" target="_blank" rel="noopener noreferrer" aria-label="Behance"><span className="behance-mark">Be</span></a>
               </div>
+              {contact.socials?.behance && <a className="footer-behance-link" href={contact.socials.behance} target="_blank" rel="noopener noreferrer">Behance <Icon name="ExternalLink" size={12} /></a>}
             </div>
           </div>
           <div className="container footer-bottom">
@@ -468,6 +620,26 @@
             <a href={NV.BASE + 'admin/'} className="footer-admin"><Icon name="Lock" size={13} /> {t.nav.admin}</a>
           </div>
         </footer>
+        <AnimatePresence>
+          {lightbox && (
+            <motion.div className="lightbox-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setLightbox(null)} role="dialog" aria-modal="true" aria-label={lightbox.title}>
+              <motion.div className="lightbox-panel" initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.96, opacity: 0 }}
+                onClick={e => e.stopPropagation()}>
+                <button type="button" className="lightbox-close" aria-label="Close" onClick={() => setLightbox(null)}><Icon name="X" size={20} /></button>
+                <div className="lightbox-img-wrap"><img src={lightbox.src} alt={lightbox.title} /></div>
+                <div className="lightbox-info">
+                  <span className="graphic-sub-badge">{lightbox.subType}</span>
+                  <h3>{lightbox.title}</h3>
+                  {lightbox.desc && <p>{lightbox.desc}</p>}
+                  {(lightbox.deliverables || []).length > 0 && (
+                    <div className="deliverable-row">{lightbox.deliverables.map((d,i)=><span key={i}>{d}</span>)}</div>
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }

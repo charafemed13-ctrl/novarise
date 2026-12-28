@@ -21,7 +21,8 @@
     useStore
   } = UI;
   const ICON_CHOICES = ['Code2', 'PenTool', 'ShoppingBag', 'Gauge', 'Globe', 'Layers', 'Cpu', 'Palette', 'Rocket', 'Zap', 'ShieldCheck', 'BarChart3', 'ShoppingCart', 'Smartphone', 'Database', 'Workflow', 'Sparkles', 'Terminal'];
-  const CATEGORIES = ['web-apps', 'ecommerce', 'ui-ux', 'saas'];
+  const CATEGORIES = ['web-apps', 'ecommerce', 'ui-ux', 'saas', 'graphic-design'];
+  const SUB_TYPES = ['logo', 'mockup', 'poster', 'print'];
   const uid = prefix => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const tr = (v, lang) => NV.tr(v, lang);
   function Admin() {
@@ -31,6 +32,7 @@
     const [passInput, setPassInput] = useState('');
     const [passError, setPassError] = useState('');
     const [tab, setTab] = useState('overview');
+    const [reviewFilter, setReviewFilter] = useState('all');
     const [editing, setEditing] = useState(null); // { kind, item }
     const [toast, setToast] = useState('');
     const [curPass, setCurPass] = useState('');
@@ -73,10 +75,16 @@
       setUnlocked(false);
       setPassInput('');
     };
+    const keyFor = kind => kind === 'review' ? 'testimonials' : kind === 'graphic' ? 'projects' : kind + 's';
     const upsert = (kind, item) => {
-      const key = kind + 's';
+      const key = keyFor(kind);
       const exists = (data[key] || []).some(x => x.id === item.id);
       const list = exists ? data[key].map(x => x.id === item.id ? item : x) : [item, ...(data[key] || [])];
+      if (kind === 'project' || kind === 'graphic') {
+        list.forEach((p, i) => {
+          if (p.order == null) p.order = i;
+        });
+      }
       update({
         ...data,
         [key]: list
@@ -86,12 +94,62 @@
     };
     const remove = (kind, id) => {
       if (!window.confirm(t.confirmDelete)) return;
-      const key = kind === 'review' ? 'testimonials' : kind + 's';
+      const key = keyFor(kind);
       update({
         ...data,
         [key]: (data[key] || []).filter(x => x.id !== id)
       });
       notify(t.deleted);
+    };
+    const moveGraphic = (id, dir) => {
+      const list = data.projects.map((p, i) => ({
+        ...p,
+        order: p.order != null ? p.order : i
+      })).filter(p => p.category === 'graphic-design').sort((a, b) => a.order - b.order);
+      const idx = list.findIndex(x => x.id === id);
+      const to = idx + dir;
+      if (idx < 0 || to < 0 || to >= list.length) return;
+      const curOrder = list[idx].order;
+      list[idx] = {
+        ...list[idx],
+        order: list[to].order
+      };
+      list[to] = {
+        ...list[to],
+        order: curOrder
+      };
+      const orderMap = {};
+      list.forEach(p => {
+        orderMap[p.id] = p.order;
+      });
+      update({
+        ...data,
+        projects: data.projects.map((p, i) => orderMap[p.id] !== undefined ? {
+          ...p,
+          order: orderMap[p.id]
+        } : p)
+      });
+      notify(t.saved);
+    };
+    const setReviewStatus = (id, status) => {
+      update({
+        ...data,
+        testimonials: (data.testimonials || []).map(r => r.id === id ? {
+          ...r,
+          status
+        } : r)
+      });
+      notify(t.saved);
+    };
+    const toggleFeature = id => {
+      update({
+        ...data,
+        testimonials: (data.testimonials || []).map(r => r.id === id ? {
+          ...r,
+          featured: !r.featured
+        } : r)
+      });
+      notify(t.saved);
     };
     const removeLead = id => {
       if (!window.confirm(t.confirmDelete)) return;
@@ -288,24 +346,9 @@
       }, t.save)));
     }
 
-    /* ---------- Project editor ---------- */
-    function ProjectEditor({
-      item
-    }) {
-      const [f, setF] = useState(() => item ? NV.clone(item) : {
-        id: uid('prj'),
-        category: 'web-apps',
-        image: 'img/work-fintrail.svg',
-        tags: [],
-        result: NV.emptyTr(),
-        liveUrl: '',
-        caseUrl: '',
-        title: NV.emptyTr(),
-        description: NV.emptyTr()
-      });
-      const [tags, setTags] = useState((f.tags || []).join(', '));
+    /* ---------- Image upload helper ---------- */
+    function useImageUpload(setF) {
       const [uploading, setUploading] = useState(false);
-      const fileRef = useRef(null);
       const handleImage = e => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -314,7 +357,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+            const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
@@ -330,12 +373,45 @@
         };
         reader.readAsDataURL(file);
       };
+      return [uploading, handleImage];
+    }
+
+    /* ---------- Project / Graphic Design editor ---------- */
+    function ProjectEditor({
+      item,
+      fixedCategory,
+      allowedCategories
+    }) {
+      const initCat = fixedCategory || (item ? item.category : 'web-apps');
+      const catOptions = allowedCategories || CATEGORIES;
+      const [f, setF] = useState(() => item ? NV.clone(item) : {
+        id: uid('prj'),
+        category: initCat,
+        subType: 'logo',
+        image: '',
+        tags: [],
+        deliverables: [],
+        result: NV.emptyTr(),
+        liveUrl: '',
+        caseUrl: '',
+        title: NV.emptyTr(),
+        description: NV.emptyTr(),
+        order: (data.projects || []).length
+      });
+      const [tags, setTags] = useState((f.tags || []).join(', '));
+      const [deliverables, setDeliverables] = useState((f.deliverables || []).join(', '));
+      const fileRef = useRef(null);
+      const [uploading, handleImage] = useImageUpload(setF);
+      const isGraphic = f.category === 'graphic-design';
       const save = e => {
-        e.preventDefault();
-        upsert('project', {
+        if (e) e.preventDefault();
+        const clean = {
           ...f,
-          tags: tags.split(',').map(s => s.trim()).filter(Boolean)
-        });
+          tags: tags.split(',').map(s => s.trim()).filter(Boolean),
+          deliverables: deliverables.split(',').map(s => s.trim()).filter(Boolean)
+        };
+        if (clean.category === 'graphic-design') clean.subType = clean.subType || 'logo';else delete clean.subType;
+        upsert('project', clean);
       };
       const preview = /^(https?:|data:)/.test(f.image || '') ? f.image : NV.asset(f.image || 'img/work-fintrail.svg');
       return /*#__PURE__*/React.createElement(motion.form, {
@@ -351,20 +427,32 @@
         }
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-editor-head"
-      }, /*#__PURE__*/React.createElement("h3", null, item ? t.edit : t.add, " \xB7 ", t.projects)), /*#__PURE__*/React.createElement("div", {
-        className: "admin-grid-2"
+      }, /*#__PURE__*/React.createElement("h3", null, item ? t.edit : t.add, " ? ", isGraphic ? siteT.work.filters['graphic-design'] : t.projects)), /*#__PURE__*/React.createElement("div", {
+        className: "admin-grid-3"
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-field"
       }, /*#__PURE__*/React.createElement("label", null, t.fields.category), /*#__PURE__*/React.createElement("select", {
         value: f.category,
+        disabled: !!fixedCategory,
         onChange: e => setF({
           ...f,
           category: e.target.value
         })
-      }, CATEGORIES.map(c => /*#__PURE__*/React.createElement("option", {
+      }, catOptions.map(c => /*#__PURE__*/React.createElement("option", {
         key: c,
         value: c
-      }, siteT.work.filters[c])))), /*#__PURE__*/React.createElement("div", {
+      }, siteT.work.filters[c])))), isGraphic && /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.fields.subType), /*#__PURE__*/React.createElement("select", {
+        value: f.subType || 'logo',
+        onChange: e => setF({
+          ...f,
+          subType: e.target.value
+        })
+      }, SUB_TYPES.map(st => /*#__PURE__*/React.createElement("option", {
+        key: st,
+        value: st
+      }, t.subTypes[st])))), /*#__PURE__*/React.createElement("div", {
         className: "admin-field"
       }, /*#__PURE__*/React.createElement("label", null, t.fields.image), /*#__PURE__*/React.createElement("div", {
         className: "input-with-btn"
@@ -374,7 +462,7 @@
           ...f,
           image: e.target.value
         }),
-        placeholder: "img/work-fintrail.svg"
+        placeholder: "https://... or upload"
       }), /*#__PURE__*/React.createElement("button", {
         type: "button",
         className: "btn btn--glass btn--xs",
@@ -382,13 +470,13 @@
       }, /*#__PURE__*/React.createElement(Icon, {
         name: "Upload",
         size: 14
-      }), " ", uploading ? '…' : t.fields.upload), /*#__PURE__*/React.createElement("input", {
+      }), " ", uploading ? '?' : t.fields.upload), /*#__PURE__*/React.createElement("input", {
         type: "file",
         accept: "image/*",
         ref: fileRef,
         hidden: true,
         onChange: handleImage
-      })))), /*#__PURE__*/React.createElement("div", {
+      })))), f.image && /*#__PURE__*/React.createElement("div", {
         className: "admin-image-preview"
       }, /*#__PURE__*/React.createElement("img", {
         src: preview,
@@ -408,7 +496,9 @@
           description: v
         }),
         multiline: true
-      }), /*#__PURE__*/React.createElement(TriField, {
+      }), /*#__PURE__*/React.createElement("div", {
+        className: "admin-grid-2"
+      }, /*#__PURE__*/React.createElement(TriField, {
         label: t.fields.result,
         value: f.result,
         onChange: v => setF({
@@ -418,10 +508,20 @@
         placeholder: "+150% Sales"
       }), /*#__PURE__*/React.createElement("div", {
         className: "admin-field"
-      }, /*#__PURE__*/React.createElement("label", null, t.fields.tags), /*#__PURE__*/React.createElement("input", {
+      }, /*#__PURE__*/React.createElement("label", null, isGraphic ? t.fields.deliverables : t.fields.tags), isGraphic ? /*#__PURE__*/React.createElement("input", {
+        value: deliverables,
+        onChange: e => setDeliverables(e.target.value),
+        placeholder: "Logo files, Brand guide, Mockups"
+      }) : /*#__PURE__*/React.createElement("input", {
         value: tags,
         onChange: e => setTags(e.target.value),
         placeholder: "Next.js, Tailwind, Node"
+      }))), isGraphic && /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.fields.tags), /*#__PURE__*/React.createElement("input", {
+        value: tags,
+        onChange: e => setTags(e.target.value),
+        placeholder: "Brand Identity, Vector, Print"
       })), /*#__PURE__*/React.createElement("div", {
         className: "admin-grid-2"
       }, /*#__PURE__*/React.createElement("div", {
@@ -457,7 +557,7 @@
       }, t.save)));
     }
 
-    /* ---------- Testimonial editor ---------- */
+    /* ---------- Testimonial / Review editor ---------- */
     function ReviewEditor({
       item
     }) {
@@ -468,15 +568,20 @@
         initials: '',
         color: '#7B5CFF',
         rating: 5,
+        status: 'approved',
+        featured: false,
+        source: 'manual',
+        createdAt: new Date().toISOString(),
         role: NV.emptyTr(),
         quote: NV.emptyTr()
       });
       const save = e => {
-        e.preventDefault();
+        if (e) e.preventDefault();
         const initials = f.initials || (f.name || 'NV').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
         upsert('review', {
           ...f,
-          initials
+          initials,
+          status: f.status || 'approved'
         });
       };
       return /*#__PURE__*/React.createElement(motion.form, {
@@ -492,7 +597,7 @@
         }
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-editor-head"
-      }, /*#__PURE__*/React.createElement("h3", null, item ? t.edit : t.add, " \xB7 ", t.reviews)), /*#__PURE__*/React.createElement("div", {
+      }, /*#__PURE__*/React.createElement("h3", null, item ? t.edit : t.add, " ? ", t.reviews)), /*#__PURE__*/React.createElement("div", {
         className: "admin-grid-3"
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-field"
@@ -522,7 +627,34 @@
       }, [5, 4, 3, 2, 1].map(n => /*#__PURE__*/React.createElement("option", {
         key: n,
         value: n
-      }, '★'.repeat(n), " (", n, ")"))))), /*#__PURE__*/React.createElement("div", {
+      }, n, " / 5"))))), /*#__PURE__*/React.createElement("div", {
+        className: "admin-grid-2"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.fields.status), /*#__PURE__*/React.createElement("select", {
+        value: f.status || 'approved',
+        onChange: e => setF({
+          ...f,
+          status: e.target.value
+        })
+      }, /*#__PURE__*/React.createElement("option", {
+        value: "pending"
+      }, t.pending), /*#__PURE__*/React.createElement("option", {
+        value: "approved"
+      }, t.approved), /*#__PURE__*/React.createElement("option", {
+        value: "rejected"
+      }, t.rejected))), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.fields.featured), /*#__PURE__*/React.createElement("label", {
+        className: "check-row"
+      }, /*#__PURE__*/React.createElement("input", {
+        type: "checkbox",
+        checked: !!f.featured,
+        onChange: e => setF({
+          ...f,
+          featured: e.target.checked
+        })
+      }), " ", t.featured))), /*#__PURE__*/React.createElement("div", {
         className: "admin-grid-2"
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-field"
@@ -571,6 +703,165 @@
         className: "btn btn--glow btn--sm",
         onClick: save
       }, t.save)));
+    }
+
+    /* ---------- Contact Settings editor ---------- */
+    function ContactSettingsPanel() {
+      const [f, setF] = useState(() => NV.clone(data.settings && data.settings.contact || {
+        email: 'hello@novarise.studio',
+        phone: '',
+        whatsapp: '',
+        location: NV.emptyTr(),
+        responseTime: NV.emptyTr(),
+        socials: {
+          github: '',
+          linkedin: '',
+          x: '',
+          behance: ''
+        }
+      }));
+      useEffect(() => {
+        setF(NV.clone(data.settings && data.settings.contact || f));
+      }, [data.settings?.contact?.email]);
+      const save = () => {
+        update({
+          ...data,
+          settings: {
+            ...(data.settings || {}),
+            contact: f
+          }
+        });
+        notify(t.saved);
+      };
+      return /*#__PURE__*/React.createElement(motion.div, {
+        initial: {
+          opacity: 0,
+          y: 12
+        },
+        animate: {
+          opacity: 1,
+          y: 0
+        },
+        className: "admin-panel"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "admin-panel-head"
+      }, /*#__PURE__*/React.createElement("h3", null, t.contactSettings)), /*#__PURE__*/React.createElement("p", {
+        className: "admin-note"
+      }, t.contactDesc), /*#__PURE__*/React.createElement("div", {
+        className: "admin-card contact-settings-card"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "admin-grid-2"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.cEmail), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        type: "email",
+        value: f.email || '',
+        onChange: e => setF({
+          ...f,
+          email: e.target.value
+        }),
+        placeholder: "hello@novarise.studio"
+      })), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.cPhone), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        value: f.phone || '',
+        onChange: e => setF({
+          ...f,
+          phone: e.target.value
+        }),
+        placeholder: "+212 6 00 00 00 00"
+      }))), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, "WhatsApp URL"), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        value: f.whatsapp || '',
+        onChange: e => setF({
+          ...f,
+          whatsapp: e.target.value
+        }),
+        placeholder: "https://wa.me/212600000000"
+      })), /*#__PURE__*/React.createElement(TriField, {
+        label: t.cLocation,
+        value: f.location,
+        onChange: v => setF({
+          ...f,
+          location: v
+        })
+      }), /*#__PURE__*/React.createElement(TriField, {
+        label: t.cResponse,
+        value: f.responseTime,
+        onChange: v => setF({
+          ...f,
+          responseTime: v
+        })
+      }), /*#__PURE__*/React.createElement("h4", {
+        className: "contact-sub-head"
+      }, t.cSocials), /*#__PURE__*/React.createElement("div", {
+        className: "admin-grid-2"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, "GitHub"), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        value: f.socials?.github || '',
+        onChange: e => setF({
+          ...f,
+          socials: {
+            ...(f.socials || {}),
+            github: e.target.value
+          }
+        }),
+        placeholder: "https://github.com/..."
+      })), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, "LinkedIn"), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        value: f.socials?.linkedin || '',
+        onChange: e => setF({
+          ...f,
+          socials: {
+            ...(f.socials || {}),
+            linkedin: e.target.value
+          }
+        }),
+        placeholder: "https://linkedin.com/..."
+      })), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, "X / Twitter"), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        value: f.socials?.x || '',
+        onChange: e => setF({
+          ...f,
+          socials: {
+            ...(f.socials || {}),
+            x: e.target.value
+          }
+        }),
+        placeholder: "https://x.com/..."
+      })), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, "Behance / Dribbble"), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        value: f.socials?.behance || '',
+        onChange: e => setF({
+          ...f,
+          socials: {
+            ...(f.socials || {}),
+            behance: e.target.value
+          }
+        }),
+        placeholder: "https://behance.net/..."
+      }))), /*#__PURE__*/React.createElement("div", {
+        className: "admin-editor-actions"
+      }, /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "btn btn--glow btn--sm",
+        onClick: save
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: "Save",
+        size: 15
+      }), " ", t.saveContact))));
     }
 
     /* ---------- LOGIN GATE ---------- */
@@ -626,11 +917,12 @@
     }
 
     /* ---------- DASHBOARD ---------- */
-    const tabs = [['overview', 'LayoutDashboard', t.dashboard], ['services', 'Blocks', t.services], ['projects', 'FolderKanban', t.projects], ['reviews', 'MessageSquareQuote', t.reviews], ['leads', 'Inbox', t.leads], ['settings', 'Settings', t.settings]];
+    const tabs = [['overview', 'LayoutDashboard', t.dashboard], ['services', 'Blocks', t.services], ['projects', 'FolderKanban', t.projects], ['graphic', 'Palette', siteT.work.filters['graphic-design']], ['reviews', 'MessageSquareQuote', t.reviews], ['contact', 'Mail', t.contact], ['leads', 'Inbox', t.leads], ['settings', 'Settings', t.settings]];
+    const pendingReviews = (data.testimonials || []).filter(r => (r.status || 'approved') === 'pending').length;
     const counts = {
       services: data.services.filter(s => s.status !== 'draft').length,
       projects: data.projects.length,
-      reviews: data.testimonials.length,
+      reviews: data.testimonials.filter(r => (r.status || 'approved') === 'approved').length,
       leads: (data.leads || []).length
     };
     return /*#__PURE__*/React.createElement("div", {
@@ -696,7 +988,9 @@
       size: 16
     }), " ", /*#__PURE__*/React.createElement("span", null, label), key === 'leads' && counts.leads > 0 && /*#__PURE__*/React.createElement("em", {
       className: "tab-count"
-    }, counts.leads)))), /*#__PURE__*/React.createElement(AnimatePresence, null, toast && /*#__PURE__*/React.createElement(motion.div, {
+    }, counts.leads), key === 'reviews' && pendingReviews > 0 && /*#__PURE__*/React.createElement("em", {
+      className: "tab-count tab-count--amber"
+    }, pendingReviews)))), /*#__PURE__*/React.createElement(AnimatePresence, null, toast && /*#__PURE__*/React.createElement(motion.div, {
       className: "admin-toast",
       initial: {
         opacity: 0,
@@ -732,7 +1026,18 @@
     }, /*#__PURE__*/React.createElement(Icon, {
       name: ic,
       size: 20
-    })), /*#__PURE__*/React.createElement("strong", null, counts[k]), /*#__PURE__*/React.createElement("small", null, t.stats[k])))), /*#__PURE__*/React.createElement("div", {
+    })), /*#__PURE__*/React.createElement("strong", null, counts[k]), /*#__PURE__*/React.createElement("small", null, t.stats[k])))), pendingReviews > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "admin-card pending-banner"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "admin-card-head"
+    }, /*#__PURE__*/React.createElement("h3", null, t.pending, " \xB7 ", t.reviews, " (", pendingReviews, ")"), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn btn--glow btn--xs",
+      onClick: () => {
+        setReviewFilter('pending');
+        setTab('reviews');
+      }
+    }, t.approve))), /*#__PURE__*/React.createElement("div", {
       className: "admin-card"
     }, /*#__PURE__*/React.createElement("div", {
       className: "admin-card-head"
@@ -829,7 +1134,7 @@
       className: "admin-panel"
     }, /*#__PURE__*/React.createElement("div", {
       className: "admin-panel-head"
-    }, /*#__PURE__*/React.createElement("h3", null, t.projects, " ", /*#__PURE__*/React.createElement("small", null, "(", data.projects.length, " ", t.itemsCount, ")")), !editing && /*#__PURE__*/React.createElement("button", {
+    }, /*#__PURE__*/React.createElement("h3", null, t.projects, " ", /*#__PURE__*/React.createElement("small", null, "(", data.projects.filter(p => p.category !== 'graphic-design').length, " ", t.itemsCount, ")")), !editing && /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "btn btn--glow btn--sm",
       onClick: () => setEditing({
@@ -839,11 +1144,12 @@
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "Plus",
       size: 15
-    }), " ", t.add)), editing?.kind === 'project' && /*#__PURE__*/React.createElement(ProjectEditor, {
-      item: editing.item
+    }), " ", t.add)), editing?.kind === 'project' && !editing.graphic && /*#__PURE__*/React.createElement(ProjectEditor, {
+      item: editing.item,
+      allowedCategories: CATEGORIES.filter(c => c !== 'graphic-design')
     }), /*#__PURE__*/React.createElement("div", {
       className: "admin-list"
-    }, data.projects.map(p => {
+    }, data.projects.filter(p => p.category !== 'graphic-design').map(p => {
       const src = /^(https?:|data:)/.test(p.image || '') ? p.image : NV.asset(p.image || 'img/work-fintrail.svg');
       return /*#__PURE__*/React.createElement("div", {
         className: "admin-row",
@@ -865,6 +1171,90 @@
         onClick: () => setEditing({
           kind: 'project',
           item: p
+        })
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: "Pencil",
+        size: 16
+      })), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "icon-danger",
+        "aria-label": t.delete,
+        onClick: () => remove('project', p.id)
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: "Trash2",
+        size: 16
+      })));
+    }))), tab === 'graphic' && /*#__PURE__*/React.createElement(motion.div, {
+      initial: {
+        opacity: 0,
+        y: 12
+      },
+      animate: {
+        opacity: 1,
+        y: 0
+      },
+      className: "admin-panel"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "admin-panel-head"
+    }, /*#__PURE__*/React.createElement("h3", null, siteT.work.filters['graphic-design'], " ", /*#__PURE__*/React.createElement("small", null, "(", data.projects.filter(p => p.category === 'graphic-design').length, " ", t.itemsCount, ")")), !editing && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn btn--glow btn--sm",
+      onClick: () => setEditing({
+        kind: 'project',
+        item: null,
+        graphic: true
+      })
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Plus",
+      size: 15
+    }), " ", t.add)), editing?.kind === 'project' && (editing.graphic || editing.item?.category === 'graphic-design') && /*#__PURE__*/React.createElement(ProjectEditor, {
+      item: editing.item,
+      fixedCategory: "graphic-design"
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "admin-list"
+    }, data.projects.filter(p => p.category === 'graphic-design').slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map((p, idx, arr) => {
+      const src = /^(https?:|data:)/.test(p.image || '') ? p.image : NV.asset(p.image || 'img/work-fintrail.svg');
+      return /*#__PURE__*/React.createElement("div", {
+        className: "admin-row",
+        key: p.id
+      }, /*#__PURE__*/React.createElement("img", {
+        className: "admin-thumb",
+        src: src,
+        alt: ""
+      }), /*#__PURE__*/React.createElement("div", {
+        className: "admin-row-main"
+      }, /*#__PURE__*/React.createElement("strong", null, tr(p.title, lang) || '(Untitled)'), /*#__PURE__*/React.createElement("small", null, t.subTypes[p.subType || 'logo'], " ? ", tr(p.description, lang)), /*#__PURE__*/React.createElement("div", {
+        className: "mini-tags"
+      }, (p.deliverables || []).map((tg, i) => /*#__PURE__*/React.createElement("span", {
+        key: i
+      }, tg)))), /*#__PURE__*/React.createElement("div", {
+        className: "reorder-btns"
+      }, /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "icon-btn",
+        "aria-label": t.moveUp,
+        disabled: idx === 0,
+        onClick: () => moveGraphic(p.id, -1)
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: "ChevronUp",
+        size: 16
+      })), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "icon-btn",
+        "aria-label": t.moveDown,
+        disabled: idx === arr.length - 1,
+        onClick: () => moveGraphic(p.id, 1)
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: "ChevronDown",
+        size: 16
+      }))), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "icon-btn",
+        "aria-label": t.edit,
+        onClick: () => setEditing({
+          kind: 'project',
+          item: p,
+          graphic: true
         })
       }, /*#__PURE__*/React.createElement(Icon, {
         name: "Pencil",
@@ -900,23 +1290,61 @@
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "Plus",
       size: 15
-    }), " ", t.add)), editing?.kind === 'review' && /*#__PURE__*/React.createElement(ReviewEditor, {
+    }), " ", t.add)), /*#__PURE__*/React.createElement("div", {
+      className: "filters admin-filter-bar"
+    }, [['all', t.all || t.dashboard], ['pending', t.pending], ['approved', t.approved], ['rejected', t.rejected]].map(([k, lbl]) => /*#__PURE__*/React.createElement("button", {
+      key: k,
+      type: "button",
+      className: `filter-btn ${reviewFilter === k ? 'is-active' : ''}`,
+      onClick: () => setReviewFilter(k)
+    }, lbl, " ", k === 'pending' ? `(${pendingReviews})` : k === 'all' ? `(${data.testimonials.length})` : `(${(data.testimonials || []).filter(r => (r.status || 'approved') === k).length})`))), editing?.kind === 'review' && /*#__PURE__*/React.createElement(ReviewEditor, {
       item: editing.item
     }), /*#__PURE__*/React.createElement("div", {
       className: "admin-list"
-    }, data.testimonials.map(r => /*#__PURE__*/React.createElement("div", {
-      className: "admin-row",
+    }, (data.testimonials || []).filter(r => reviewFilter === 'all' || (r.status || 'approved') === reviewFilter).map(r => /*#__PURE__*/React.createElement("div", {
+      className: `admin-row review-admin-row review-status--${r.status || 'approved'}`,
       key: r.id
     }, /*#__PURE__*/React.createElement("span", {
       className: "avatar",
       style: {
         background: `linear-gradient(135deg, ${r.color || '#7B5CFF'}, #38BDF8)`
       }
-    }, r.initials || r.name.slice(0, 2)), /*#__PURE__*/React.createElement("div", {
+    }, r.initials || (r.name || 'N').slice(0, 2)), /*#__PURE__*/React.createElement("div", {
       className: "admin-row-main"
-    }, /*#__PURE__*/React.createElement("strong", null, r.name, " \xB7 ", r.company), /*#__PURE__*/React.createElement("small", null, '★'.repeat(Number(r.rating) || 5), " \xB7 ", tr(r.role, lang)), /*#__PURE__*/React.createElement("p", {
+    }, /*#__PURE__*/React.createElement("strong", null, r.name, r.company ? ' · ' + r.company : ''), /*#__PURE__*/React.createElement("div", {
+      className: "review-badges"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: `status-badge status-badge--${r.status || 'approved'}`
+    }, t[r.status || 'approved']), r.featured && /*#__PURE__*/React.createElement("span", {
+      className: "status-badge status-badge--featured"
+    }, t.featured), /*#__PURE__*/React.createElement("small", {
+      className: "muted-badge"
+    }, r.source === 'visitor' ? t.visitor : t.manual)), /*#__PURE__*/React.createElement("small", null, '?'.repeat(Number(r.rating) || 5), " ? ", tr(r.role, lang)), /*#__PURE__*/React.createElement("p", {
       className: "admin-quote"
-    }, tr(r.quote, lang))), /*#__PURE__*/React.createElement("button", {
+    }, tr(r.quote, lang)), /*#__PURE__*/React.createElement("div", {
+      className: "moderation-actions"
+    }, (r.status || 'approved') !== 'approved' && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn btn--glass btn--xs btn--ok",
+      onClick: () => setReviewStatus(r.id, 'approved')
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Check",
+      size: 14
+    }), " ", t.approve), (r.status || 'approved') !== 'rejected' && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn btn--glass btn--xs btn--warn",
+      onClick: () => setReviewStatus(r.id, 'rejected')
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "X",
+      size: 14
+    }), " ", t.reject), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: `btn btn--glass btn--xs ${r.featured ? 'is-active' : ''}`,
+      onClick: () => toggleFeature(r.id)
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Star",
+      size: 14
+    }), " ", r.featured ? t.unfeature : t.feature))), /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "icon-btn",
       "aria-label": t.edit,
@@ -935,7 +1363,7 @@
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "Trash2",
       size: 16
-    })))))), tab === 'leads' && /*#__PURE__*/React.createElement(motion.div, {
+    })))))), tab === 'contact' && /*#__PURE__*/React.createElement(ContactSettingsPanel, null), tab === 'leads' && /*#__PURE__*/React.createElement(motion.div, {
       initial: {
         opacity: 0,
         y: 12

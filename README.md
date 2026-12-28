@@ -19,8 +19,11 @@ Then open:
 
 - **Fixed full-screen background** (`position: fixed; inset: 0`) that stays still while sections scroll above it, with a dark glass overlay that deepens on scroll.
 - **Instant EN / FR / AR switcher** with full RTL layout and Arabic fonts (Cairo / Tajawal) for Arabic, Space Grotesk / Inter for EN/FR.
-- **Dynamic sections**: hero, floating metrics bar, services, filterable portfolio (`All / Web Apps / E-Commerce / UI/UX / SaaS`), 4-step process, testimonials slider, contact/estimator form, footer with social links.
-- **Admin dashboard** at `admin/index.html`: login gate + Add / Edit / Delete for services, projects and testimonials, plus leads inbox, password/settings and JSON export/import/reset. Changes save to `localStorage` (`novarise_cms_v2`) and appear on the public site in all three languages.
+- **Dynamic sections**: hero, floating metrics bar, services, filterable portfolio (`All / Web Apps / E-Commerce / UI/UX / SaaS / Graphic Design`), 4-step process, testimonials slider, contact/estimator form, footer with social links.
+- **Graphic Design showcase & filter** (`Graphisme` / `الإنفوغراف`): dedicated category with sub-type badges (`Logo`, `Mockup`, `Poster`, `Print` — `شعار`, `موكاب`, `ملصق`, `مطبوعات`), deliverable tags, aspect-ratio-aware cards (1:1 logos, 3:4 posters, 4:5 print, 4:3 mockups) and a full-size lightbox (click card/zoom icon, `Esc` or backdrop to close). Managed from the admin **Graphic Design** tab (add/edit/delete, reorder up/down, image URL or local upload, EN/FR/AR title & description, sub-type and deliverables).
+- **Public reviews + moderation**: visitors can click **Add Your Review / Laisser un avis / أضف رأيك** in the reviews section and submit name, role/company, 1–5 star rating, and comment (no login). Submissions are saved with status `pending` and are **not shown publicly** until approved. In admin **Reviews Moderation** you can filter by status (`pending` / `approved` / `rejected`), approve, reject, edit, feature/unfeature, delete visitor reviews, or manually add/remove testimonials. Only `approved` reviews appear in the public slider (featured first).
+- **Contact Settings tab in `/admin`**: edit and save primary email, phone/WhatsApp (plus optional WhatsApp link), location/availability note and response-time badge in EN/FR/AR, and social links (GitHub, LinkedIn, X/Twitter, Behance). Saved changes appear immediately on the public contact section and footer.
+- **Admin dashboard** at `admin/index.html`: login gate + Add / Edit / Delete for services, projects, graphic design, and reviews, plus leads inbox, password/settings and JSON export/import/reset. Changes save to `localStorage` (`novarise_cms_v2`) and sync live across open tabs on the same origin.
 
 ## Deploy to GitHub Pages
 
@@ -65,4 +68,4 @@ Or use **New + → Blueprint** and select the repo containing `render.yaml` — 
 
 ## Important note about the admin
 
-The admin login and CMS use client-side `localStorage` — ideal for a demo/portfolio, but **not secure for production** (anyone can inspect or clear browser storage, and the password lives in `assets/js/content.js`). For a real private CMS, connect the admin to a proper backend with server-side authentication and a database, and send the contact form to a real email/API endpoint.
+The admin login and CMS use client-side `localStorage` — ideal for a demo/portfolio, but **not secure for production** (anyone can inspect or clear browser storage, and the password lives in `assets/js/content.js`). Also note that pending visitor reviews, contact-settings edits, and admin content changes are stored per browser on each visitor's own device — they are **not shared across different visitors/devices** without a backend database. For a real private CMS and shared reviews/contact settings, connect to a server-side database and authentication, and send the contact form to a real email/API endpoint.
