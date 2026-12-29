@@ -28,6 +28,7 @@
         trustAvailable: 'Available for new projects',
         scroll: 'Scroll to explore'
       },
+      pricing: { label: 'Transparent & Flexible Pricing' },
       metrics: {
         projects: 'Portfolio Pieces',
         speed: 'Speed & Performance',
@@ -85,7 +86,7 @@
         emailPh: 'alex@company.com',
         budget: 'Budget Range',
         budgetPh: 'Select an estimated budget',
-        budgets: ['Under $2,000', '$2,000 – $5,000', '$5,000 – $15,000', '$15,000+', "Let's discuss"],
+        budgets: ['Under $2,000', '$2,000 – $5,000', '$5,000 – $15,000', '$15,000+', 'Flexible / To discuss'],
         details: 'Project Details',
         detailsPh: 'What are you building? Share your goals, timeline, and references...',
         submit: 'Send Project Brief',
@@ -127,6 +128,7 @@
         trustAvailable: 'Disponible pour nouveaux projets',
         scroll: 'Défiler pour explorer'
       },
+      pricing: { label: 'Tarification Transparente et Flexible' },
       metrics: {
         projects: 'Éléments du Portfolio',
         speed: 'Vitesse & Performance',
@@ -184,7 +186,7 @@
         emailPh: 'alex@entreprise.com',
         budget: 'Budget Estimé',
         budgetPh: 'Sélectionnez une fourchette',
-        budgets: ['Moins de 2 000 $', '2 000 $ – 5 000 $', '5 000 $ – 15 000 $', 'Plus de 15 000 $', 'À discuter'],
+        budgets: ['Moins de 2 000 $', '2 000 $ – 5 000 $', '5 000 $ – 15 000 $', 'Plus de 15 000 $', 'Flexible / À discuter'],
         details: 'Détails du Projet',
         detailsPh: 'Que souhaitez-vous créer ? Objectifs, délais, références...',
         submit: 'Envoyer le Brief',
@@ -226,6 +228,7 @@
         trustAvailable: 'متاحون لمشاريع جديدة',
         scroll: 'مرّر للاستكشاف'
       },
+      pricing: { label: 'أسعار شفافة ومرنة' },
       metrics: {
         projects: 'عنصراً في معرض الأعمال',
         speed: 'السرعة والأداء',
@@ -283,7 +286,7 @@
         emailPh: 'ahmed@company.com',
         budget: 'الميزانية التقديرية',
         budgetPh: 'اختر نطاق الميزانية',
-        budgets: ['أقل من 2,000 $', '2,000 $ – 5,000 $', '5,000 $ – 15,000 $', 'أكثر من 15,000 $', 'لنناقشها معاً'],
+        budgets: ['أقل من 2,000 $', '2,000 $ – 5,000 $', '5,000 $ – 15,000 $', 'أكثر من 15,000 $', 'مرن / لنناقشها معاً'],
         details: 'تفاصيل المشروع',
         detailsPh: 'ما الذي تريد بناءه؟ شارك أهدافك والجدول الزمني والمراجع...',
         submit: 'إرسال طلب المشروع',
@@ -330,6 +333,7 @@
       reviewStatus: 'Review status', source: 'Source', manual: 'Manual', visitor: 'Visitor submission',
       contactSettings: 'Contact Settings', contactDesc: 'Edit the contact details and social links shown on the public website.',
       cEmail: 'Primary Email', cPhone: 'Phone / WhatsApp', cLocation: 'Location / Availability Note', cResponse: 'Response-time Badge', cSocials: 'Social Links', saveContact: 'Save Contact Settings',
+      pricingSettings: 'Pricing Notice', pricingDesc: 'Edit the pricing transparency note shown in the Services and Contact sections (EN / FR / AR).', savePricing: 'Save Pricing Notice', pricingDefault: 'Restore default note',
       audioSettings: 'Ambient Music', audioDesc: 'Set a background track for the website (local path like assets/audio/track.mp3 or an https URL). Playback starts only when a visitor clicks Play.', audioUrl: 'Track URL / Path', audioDefault: 'Use default track', audioSave: 'Save Audio Settings', audioPreview: 'Preview',
       subTypes: { logo: 'Logo', mockup: 'Mockup', poster: 'Poster', print: 'Print' }, moveUp: 'Move up', moveDown: 'Move down'
     },
@@ -351,6 +355,7 @@
       reviewStatus: 'Statut de l’avis', source: 'Source', manual: 'Manuel', visitor: 'Avis visiteur',
       contactSettings: 'Coordonnées du Site', contactDesc: 'Modifiez les coordonnées et liens sociaux affichés sur le site public.',
       cEmail: 'E-mail Principal', cPhone: 'Téléphone / WhatsApp', cLocation: 'Localisation / Disponibilité', cResponse: 'Badge de Temps de Réponse', cSocials: 'Liens Sociaux', saveContact: 'Enregistrer les Coordonnées',
+      pricingSettings: 'Note sur les Tarifs', pricingDesc: 'Modifiez la note de transparence tarifaire affichée dans les sections Services et Contact (FR / EN / AR).', savePricing: 'Enregistrer la Note', pricingDefault: 'Restaurer la note par défaut',
       audioSettings: 'Musique d’ambiance', audioDesc: 'Définissez une piste de fond (chemin local comme assets/audio/track.mp3 ou URL https). La lecture ne démarre que lorsque le visiteur clique sur Lecture.', audioUrl: 'URL / Chemin de la piste', audioDefault: 'Utiliser la piste par défaut', audioSave: 'Enregistrer l’audio', audioPreview: 'Aperçu',
       subTypes: { logo: 'Logo', mockup: 'Maquette', poster: 'Affiche', print: 'Print' }, moveUp: 'Monter', moveDown: 'Descendre'
     },
@@ -372,10 +377,17 @@
       reviewStatus: 'حالة الرأي', source: 'المصدر', manual: 'يدوي', visitor: 'رأي زائر',
       contactSettings: 'إعدادات التواصل', contactDesc: 'عدّل بيانات التواصل وروابط التواصل الاجتماعي الظاهرة في الموقع.',
       cEmail: 'البريد الإلكتروني الأساسي', cPhone: 'الهاتف / واتساب', cLocation: 'الموقع / ملاحظة التوفر', cResponse: 'شارة وقت الاستجابة', cSocials: 'روابط التواصل الاجتماعي', saveContact: 'حفظ إعدادات التواصل',
+      pricingSettings: 'ملاحظة الأسعار', pricingDesc: 'عدّل ملاحظة الشفافية في الأسعار المعروضة في قسمي الخدمات والتواصل (عربي / إنجليزي / فرنسي).', savePricing: 'حفظ ملاحظة الأسعار', pricingDefault: 'استعادة النص الافتراضي',
       audioSettings: 'الموسيقى الخلفية', audioDesc: 'حدد مقطعاً صوتياً لخلفية الموقع (مسار محلي مثل assets/audio/track.mp3 أو رابط https). لن يبدأ التشغيل إلا عندما يضغط الزائر تشغيل.', audioUrl: 'رابط / مسار المقطع', audioDefault: 'استخدام المقطع الافتراضي', audioSave: 'حفظ إعدادات الصوت', audioPreview: 'معاينة',
       subTypes: { logo: 'شعار', mockup: 'موكاب', poster: 'ملصق', print: 'مطبوعات' }, moveUp: 'تحريك للأعلى', moveDown: 'تحريك للأسفل'
     }
   };
+
+  const defaultPricingNote = () => ({
+    en: 'Pricing varies based on the scope of work and remains largely reasonable and negotiable.',
+    fr: 'Les tarifs varient selon la portée du projet et restent globalement raisonnables et négociables.',
+    ar: 'تختلف الأسعار حسب طبيعة العمل وحجم المشروع، وهي في الغالب منطقية وقابلة للتفاوض.'
+  });
 
   const defaultAudio = () => ({
     url: 'assets/audio/track.mp3',
@@ -400,7 +412,7 @@
   const seed = () => ({
     version: 3,
     adminPassword: DEFAULT_PASSWORD,
-    settings: { contact: defaultContact(), audio: defaultAudio() },
+    settings: { contact: defaultContact(), audio: defaultAudio(), pricingNote: defaultPricingNote() },
     services: [
       {
         id: 'svc-1', icon: 'Code2', status: 'active', tags: ['React', 'Next.js', 'Full-Stack'],
@@ -646,6 +658,12 @@
     return out;
   }
 
+  function normalizePricingNote(input) {
+    const d = defaultPricingNote();
+    if (typeof input === 'string' && input.trim()) return { ...d, en: input, fr: input, ar: input };
+    return { ...d, ...((input && typeof input === 'object') ? input : {}) };
+  }
+
   function normalizeAudio(input) {
     const d = defaultAudio();
     const a = (input && typeof input === 'object') ? input : {};
@@ -659,7 +677,7 @@
       ...base,
       ...d,
       adminPassword: d.adminPassword || DEFAULT_PASSWORD,
-      settings: { ...base.settings, ...(d.settings || {}), contact: normalizeContact((d.settings && d.settings.contact) || d.contact), audio: normalizeAudio((d.settings && d.settings.audio) || d.audio) },
+      settings: { ...base.settings, ...(d.settings || {}), contact: normalizeContact((d.settings && d.settings.contact) || d.contact), audio: normalizeAudio((d.settings && d.settings.audio) || d.audio), pricingNote: normalizePricingNote((d.settings && d.settings.pricingNote) || d.pricingNote) },
       services: Array.isArray(d.services) ? d.services : base.services,
       projects: (Array.isArray(d.projects) ? d.projects : base.projects).map(normalizeProject),
       testimonials: (Array.isArray(d.testimonials) ? d.testimonials : base.testimonials).map(normalizeReview),
@@ -688,6 +706,6 @@
 
   window.NV = {
     I18N, ADMIN_I18N, seed, load, save, tr, clone, emptyTr, normalizeData,
-    asset, BASE, DEFAULT_PASSWORD, STORAGE_KEY, defaultAudio, defaultContact
+    asset, BASE, DEFAULT_PASSWORD, STORAGE_KEY, defaultAudio, defaultContact, defaultPricingNote
   };
 })();

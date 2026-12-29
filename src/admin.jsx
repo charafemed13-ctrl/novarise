@@ -404,6 +404,28 @@
       );
     }
 
+    /* ---------- Pricing Notice editor ---------- */
+    function PricingNotePanel() {
+      const def = () => (NV.defaultPricingNote ? NV.defaultPricingNote() : { en: '', fr: '', ar: '' });
+      const [f, setF] = useState(() => NV.clone((data.settings && data.settings.pricingNote) || def()));
+      useEffect(() => { setF(NV.clone((data.settings && data.settings.pricingNote) || def())); }, [data.settings && data.settings.pricingNote && data.settings.pricingNote.en, data.settings && data.settings.pricingNote && data.settings.pricingNote.fr, data.settings && data.settings.pricingNote && data.settings.pricingNote.ar]);
+      const save = () => {
+        update({ ...data, settings: { ...(data.settings || {}), pricingNote: f } });
+        notify(t.saved);
+      };
+      return (
+        <div className="admin-card contact-settings-card">
+          <div className="admin-card-head"><h3><Icon name="Info" size={18} /> {t.pricingSettings}</h3></div>
+          <p className="admin-note" style={{ marginTop: 0 }}>{t.pricingDesc}</p>
+          <TriField label={t.pricingSettings} value={f} onChange={setF} multiline />
+          <div className="admin-editor-actions" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn--glass btn--sm" onClick={() => setF(def())}>{t.pricingDefault}</button>
+            <button type="button" className="btn btn--glow btn--sm" onClick={save}><Icon name="Save" size={14} /> {t.savePricing}</button>
+          </div>
+        </div>
+      );
+    }
+
     /* ---------- Audio Settings editor ---------- */
     function AudioSettingsPanel() {
       const def = () => (NV.defaultAudio ? NV.defaultAudio() : { url: 'assets/audio/track.mp3', enabled: true });
@@ -721,6 +743,7 @@
           {tab === 'settings' && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="admin-panel admin-settings">
               <AudioSettingsPanel />
+              <PricingNotePanel />
               <div className="admin-card">
                 <h3>{t.changePass}</h3>
                 <form onSubmit={changePass} className="admin-grid-2">

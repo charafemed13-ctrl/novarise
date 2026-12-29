@@ -119,6 +119,7 @@
       url: 'assets/audio/track.mp3',
       enabled: true
     };
+    const pricingNote = data.settings && data.settings.pricingNote || NV.defaultPricingNote();
     const audioSrc = useMemo(() => {
       const u = (audioCfg.url || '').trim();
       if (!u) return NV.asset('audio/track.mp3');
@@ -514,7 +515,14 @@
       name: "ArrowRight",
       size: 16,
       className: "flip-rtl"
-    })))))))), /*#__PURE__*/React.createElement("section", {
+    })))))), /*#__PURE__*/React.createElement(Reveal, {
+      className: "pricing-note"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "pricing-note-icon"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Info",
+      size: 18
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, t.pricing.label), /*#__PURE__*/React.createElement("p", null, L(pricingNote)))))), /*#__PURE__*/React.createElement("section", {
       id: "work",
       className: "section"
     }, /*#__PURE__*/React.createElement("div", {
@@ -966,7 +974,14 @@
       value: b
     }, b))), errors.budget && /*#__PURE__*/React.createElement("span", {
       className: "field-error"
-    }, errors.budget)), /*#__PURE__*/React.createElement("div", {
+    }, errors.budget), /*#__PURE__*/React.createElement("div", {
+      className: "pricing-note pricing-note--inline"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "pricing-note-icon"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Info",
+      size: 15
+    })), /*#__PURE__*/React.createElement("p", null, L(pricingNote)))), /*#__PURE__*/React.createElement("div", {
       className: `field ${errors.details ? 'has-error' : ''}`
     }, /*#__PURE__*/React.createElement("label", {
       htmlFor: "nv-details"

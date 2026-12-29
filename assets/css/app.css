@@ -654,3 +654,41 @@ html.is-arabic .audio-label { font-family: Cairo, sans-serif; letter-spacing: 0;
   .audio-label { display: none; }
   .audio-volume { width: 52px; }
 }
+
+/* ---------- Pricing Transparency Notice ---------- */
+.pricing-note {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin-top: 30px; padding: 16px 20px; border-radius: 14px;
+  background: rgba(11, 14, 26, .78);
+  border: 1px solid rgba(56, 189, 248, .28);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .32), 0 0 22px rgba(56, 189, 248, .08);
+}
+.pricing-note-icon {
+  width: 34px; height: 34px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 10px;
+  color: #7DD3FC; background: rgba(56, 189, 248, .14);
+  border: 1px solid rgba(56, 189, 248, .34);
+}
+.pricing-note strong {
+  display: block; margin-bottom: 4px;
+  font-family: var(--font-display); font-size: .88rem; letter-spacing: .02em;
+  color: #7DD3FC; text-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+}
+.pricing-note p {
+  margin: 0; font-size: .88rem; line-height: 1.65;
+  color: #E3EAF8; text-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+}
+.pricing-note--inline {
+  margin-top: 8px; padding: 11px 13px; gap: 10px;
+  border-radius: 11px;
+  background: rgba(11, 14, 26, .68);
+  border-color: rgba(167, 139, 250, .26);
+  box-shadow: none;
+}
+.pricing-note--inline .pricing-note-icon {
+  width: 26px; height: 26px; border-radius: 8px;
+  color: var(--purple-light); background: rgba(123, 92, 255, .14);
+  border-color: rgba(123, 92, 255, .32);
+}
+.pricing-note--inline p { font-size: .78rem; line-height: 1.55; color: #D8E1F2; }

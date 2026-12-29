@@ -864,6 +864,64 @@
       }), " ", t.saveContact))));
     }
 
+    /* ---------- Pricing Notice editor ---------- */
+    function PricingNotePanel() {
+      const def = () => NV.defaultPricingNote ? NV.defaultPricingNote() : {
+        en: '',
+        fr: '',
+        ar: ''
+      };
+      const [f, setF] = useState(() => NV.clone(data.settings && data.settings.pricingNote || def()));
+      useEffect(() => {
+        setF(NV.clone(data.settings && data.settings.pricingNote || def()));
+      }, [data.settings && data.settings.pricingNote && data.settings.pricingNote.en, data.settings && data.settings.pricingNote && data.settings.pricingNote.fr, data.settings && data.settings.pricingNote && data.settings.pricingNote.ar]);
+      const save = () => {
+        update({
+          ...data,
+          settings: {
+            ...(data.settings || {}),
+            pricingNote: f
+          }
+        });
+        notify(t.saved);
+      };
+      return /*#__PURE__*/React.createElement("div", {
+        className: "admin-card contact-settings-card"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "admin-card-head"
+      }, /*#__PURE__*/React.createElement("h3", null, /*#__PURE__*/React.createElement(Icon, {
+        name: "Info",
+        size: 18
+      }), " ", t.pricingSettings)), /*#__PURE__*/React.createElement("p", {
+        className: "admin-note",
+        style: {
+          marginTop: 0
+        }
+      }, t.pricingDesc), /*#__PURE__*/React.createElement(TriField, {
+        label: t.pricingSettings,
+        value: f,
+        onChange: setF,
+        multiline: true
+      }), /*#__PURE__*/React.createElement("div", {
+        className: "admin-editor-actions",
+        style: {
+          justifyContent: 'flex-start',
+          flexWrap: 'wrap'
+        }
+      }, /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "btn btn--glass btn--sm",
+        onClick: () => setF(def())
+      }, t.pricingDefault), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "btn btn--glow btn--sm",
+        onClick: save
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: "Save",
+        size: 14
+      }), " ", t.savePricing)));
+    }
+
     /* ---------- Audio Settings editor ---------- */
     function AudioSettingsPanel() {
       const def = () => NV.defaultAudio ? NV.defaultAudio() : {
@@ -1518,7 +1576,7 @@
         y: 0
       },
       className: "admin-panel admin-settings"
-    }, /*#__PURE__*/React.createElement(AudioSettingsPanel, null), /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement(AudioSettingsPanel, null), /*#__PURE__*/React.createElement(PricingNotePanel, null), /*#__PURE__*/React.createElement("div", {
       className: "admin-card"
     }, /*#__PURE__*/React.createElement("h3", null, t.changePass), /*#__PURE__*/React.createElement("form", {
       onSubmit: changePass,

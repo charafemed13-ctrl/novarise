@@ -67,6 +67,7 @@
     const reviews = useMemo(() => (data.testimonials || []).filter(r => (r.status || 'approved') === 'approved').sort((a,b)=> Number(!!b.featured) - Number(!!a.featured)), [data.testimonials]);
     const contact = (data.settings && data.settings.contact) || { email: 'hello@novarise.studio', phone: '', location: {}, responseTime: {}, socials: {} };
     const audioCfg = (data.settings && data.settings.audio) || { url: 'assets/audio/track.mp3', enabled: true };
+    const pricingNote = (data.settings && data.settings.pricingNote) || NV.defaultPricingNote();
     const audioSrc = useMemo(() => {
       const u = (audioCfg.url || '').trim();
       if (!u) return NV.asset('audio/track.mp3');
@@ -307,6 +308,13 @@
                   </Reveal>
                 ))}
               </div>
+              <Reveal className="pricing-note">
+                <span className="pricing-note-icon"><Icon name="Info" size={18} /></span>
+                <div>
+                  <strong>{t.pricing.label}</strong>
+                  <p>{L(pricingNote)}</p>
+                </div>
+              </Reveal>
             </div>
           </section>
 
@@ -571,6 +579,10 @@
                       {t.contact.budgets.map((b, i) => <option key={i} value={b}>{b}</option>)}
                     </select>
                     {errors.budget && <span className="field-error">{errors.budget}</span>}
+                    <div className="pricing-note pricing-note--inline">
+                      <span className="pricing-note-icon"><Icon name="Info" size={15} /></span>
+                      <p>{L(pricingNote)}</p>
+                    </div>
                   </div>
                   <div className={`field ${errors.details ? 'has-error' : ''}`}>
                     <label htmlFor="nv-details">{t.contact.details}</label>
