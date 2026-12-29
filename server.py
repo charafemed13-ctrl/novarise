@@ -28,6 +28,9 @@ for ext, mime in {
     ".jpeg": "image/jpeg",
     ".jpg": "image/jpeg",
     ".png": "image/png",
+    ".wav": "audio/wav",
+    ".mp3": "audio/mpeg",
+    ".ogg": "audio/ogg",
 }.items():
     mimetypes.add_type(mime, ext)
 

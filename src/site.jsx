@@ -26,6 +26,11 @@
     const [reviewSent, setReviewSent] = useState(false);
     const [reviewOpen, setReviewOpen] = useState(false);
     const [lightbox, setLightbox] = useState(null);
+    const [audioPlaying, setAudioPlaying] = useState(false);
+    const [audioMuted, setAudioMuted] = useState(false);
+    const [audioVolume, setAudioVolume] = useState(0.35);
+    const [audioReady, setAudioReady] = useState(false);
+    const audioRef = useRef(null);
     const lastSubmit = useRef(0);
     const lastReviewSubmit = useRef(0);
 
@@ -33,6 +38,7 @@
     const L = v => NV.tr(v, lang);
 
     useEffect(() => { applyDocumentLang(lang); localStorage.setItem('novarise-lang', lang); }, [lang]);
+    useEffect(() => { const el = audioRef.current; if (!el) return; const onEnded = () => setAudioPlaying(false); const onPause = () => { if (el.ended) setAudioPlaying(false); }; el.addEventListener('ended', onEnded); el.addEventListener('pause', onPause); return () => { el.removeEventListener('ended', onEnded); el.removeEventListener('pause', onPause); }; }, []);
     useEffect(() => { document.title = 'NOVARISE — Rise Beyond Code | ' + t.hero.badge; }, [t]);
 
     useEffect(() => {
@@ -60,12 +66,47 @@
     }, [data.projects, filter]);
     const reviews = useMemo(() => (data.testimonials || []).filter(r => (r.status || 'approved') === 'approved').sort((a,b)=> Number(!!b.featured) - Number(!!a.featured)), [data.testimonials]);
     const contact = (data.settings && data.settings.contact) || { email: 'hello@novarise.studio', phone: '', location: {}, responseTime: {}, socials: {} };
+    const audioCfg = (data.settings && data.settings.audio) || { url: 'assets/audio/track.mp3', enabled: true };
+    const audioSrc = useMemo(() => {
+      const u = (audioCfg.url || '').trim();
+      if (!u) return NV.asset('audio/track.mp3');
+      if (/^(https?:|data:|blob:)/i.test(u)) return u;
+      return NV.asset(u.replace(/^\/+/, '').replace(/^assets\//, ''));
+    }, [audioCfg.url]);
+
+    const toggleAudio = async () => {
+      const el = audioRef.current;
+      if (!el) return;
+      if (audioPlaying) { el.pause(); setAudioPlaying(false); return; }
+      try {
+        el.volume = audioMuted ? 0 : audioVolume;
+        await el.play();
+        setAudioPlaying(true);
+        setAudioReady(true);
+      } catch (e) {
+        setAudioPlaying(false);
+      }
+    };
+    const toggleMute = () => {
+      const el = audioRef.current;
+      const next = !audioMuted;
+      setAudioMuted(next);
+      if (el) el.volume = next ? 0 : audioVolume;
+    };
+    const onVolume = (v) => {
+      const val = Math.max(0, Math.min(1, Number(v)));
+      setAudioVolume(val);
+      if (val > 0 && audioMuted) setAudioMuted(false);
+      const el = audioRef.current;
+      if (el) { el.volume = (audioMuted && val === audioVolume) ? 0 : val; el.muted = false; }
+    };
+    useEffect(() => { const el = audioRef.current; if (el) { el.volume = audioMuted ? 0 : audioVolume; } }, [audioVolume, audioMuted, audioSrc]);
     const maxReview = Math.max(0, reviews.length - perView);
     const safeReviewIdx = Math.min(reviewIdx, maxReview);
 
     const nav = [
       ['#home', t.nav.home], ['#services', t.nav.services], ['#work', t.nav.work],
-      ['#process', t.nav.process], ['#reviews', t.nav.reviews], ['#contact', t.nav.contact]
+      ['#reviews', t.nav.reviews], ['#contact', t.nav.contact]
     ];
 
     const submit = e => {
@@ -278,7 +319,7 @@
                   <h2 className="section-title"><GradientHeading before={t.work.title} accent={t.work.accent} /></h2>
                   <p className="section-desc">{t.work.desc}</p>
                 </div>
-                <div className="filters" role="group" aria-label="Project categories">
+                <div className="filters" role="group" aria-label="Portfolio categories">
                   {Object.entries(t.work.filters).map(([key, label]) => (
                     <button key={key} type="button" className={`filter-btn ${filter === key ? 'is-active' : ''}`}
                       aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>
@@ -354,29 +395,6 @@
                   </AnimatePresence>
                 </motion.div>
               )}
-            </div>
-          </section>
-
-          {/* ============ PROCESS ============ */}
-          <section id="process" className="section">
-            <div className="container">
-              <Reveal className="section-head">
-                <span className="eyebrow"><span className="eyebrow-line" />{t.process.eyebrow}</span>
-                <h2 className="section-title"><GradientHeading before={t.process.title} accent={t.process.accent} /></h2>
-                <p className="section-desc">{t.process.desc}</p>
-              </Reveal>
-              <div className="timeline">
-                <div className="timeline-line" aria-hidden="true" />
-                {t.process.steps.map((step, i) => (
-                  <Reveal key={i} delay={i * 0.08} className="step">
-                    <div className={`step-marker step-marker--${i}`}>{['01', '02', '03', '04'][i]}</div>
-                    <div className="step-card">
-                      <h3>{step.title}</h3>
-                      <p>{step.desc}</p>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
             </div>
           </section>
 
@@ -620,6 +638,28 @@
             <a href={NV.BASE + 'admin/'} className="footer-admin"><Icon name="Lock" size={13} /> {t.nav.admin}</a>
           </div>
         </footer>
+        {audioCfg.enabled !== false && (
+          <div className={`audio-player ${audioPlaying ? 'is-playing' : ''}`} aria-label="Ambient music player">
+            <audio ref={audioRef} src={audioSrc} preload="none" loop />
+            <button type="button" className="audio-btn audio-btn--main" onClick={toggleAudio}
+              aria-label={audioPlaying ? (t.nav.pause || 'Pause') : (t.nav.play || 'Play')}
+              title={audioPlaying ? (t.nav.pause || 'Pause') : (t.nav.play || 'Play')}>
+              <Icon name={audioPlaying ? 'Pause' : 'Play'} size={16} />
+            </button>
+            <div className="audio-meta">
+              <span className="audio-label">{L(audioCfg.label) || 'Ambient'}</span>
+              <div className="audio-wave" aria-hidden="true"><span /><span /><span /><span /></div>
+            </div>
+            <button type="button" className="audio-btn" onClick={toggleMute}
+              aria-label={audioMuted || audioVolume === 0 ? (t.nav.unmute || 'Unmute') : (t.nav.mute || 'Mute')}
+              title={audioMuted || audioVolume === 0 ? (t.nav.unmute || 'Unmute') : (t.nav.mute || 'Mute')}>
+              <Icon name={(audioMuted || audioVolume === 0) ? 'VolumeX' : audioVolume < 0.5 ? 'Volume1' : 'Volume2'} size={15} />
+            </button>
+            <input className="audio-volume" type="range" min="0" max="1" step="0.01" value={audioMuted ? 0 : audioVolume}
+              onChange={e => onVolume(e.target.value)} aria-label={t.nav.volume || 'Volume'} />
+          </div>
+        )}
+
         <AnimatePresence>
           {lightbox && (
             <motion.div className="lightbox-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}

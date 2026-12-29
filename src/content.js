@@ -14,7 +14,7 @@
   const I18N = {
     en: {
       code: 'en', label: 'EN', name: 'English',
-      nav: { home: 'Home', services: 'Services', work: 'Work', process: 'Process', reviews: 'Reviews', contact: 'Contact', cta: "Let's Talk", admin: 'Admin', status: 'Available for New Projects' },
+      nav: { home: 'Home', services: 'Services', work: 'Portfolio', reviews: 'Reviews', contact: 'Contact', cta: "Let's Talk", admin: 'Admin', status: 'Available for New Projects', play: 'Play music', pause: 'Pause music', mute: 'Mute', unmute: 'Unmute', volume: 'Volume' },
       hero: {
         badge: 'NEXT-GEN WEB DEVELOPMENT & DESIGN',
         before: "We Don't Just Build Websites. We Help Your Vision",
@@ -29,7 +29,7 @@
         scroll: 'Scroll to explore'
       },
       metrics: {
-        projects: 'Projects Launched',
+        projects: 'Portfolio Pieces',
         speed: 'Speed & Performance',
         tailored: 'Custom Tailored',
         conversion: 'Client Conversion Boost'
@@ -42,31 +42,18 @@
         learn: 'Learn More'
       },
       work: {
-        eyebrow: 'SELECTED WORKS',
+        eyebrow: 'SELECTED PORTFOLIO',
         title: 'Proof in the',
         accent: 'Pixels.',
-        desc: 'Real products, measurable outcomes. Explore a selection of launches engineered to perform.',
+        desc: 'Real products, measurable outcomes. Explore a selection of portfolio pieces engineered to perform.',
         filters: { all: 'All', 'web-apps': 'Web Apps', ecommerce: 'E-Commerce', 'ui-ux': 'UI/UX', saas: 'SaaS', 'graphic-design': 'Graphic Design' },
         live: 'View Live',
         caseStudy: 'Case Study',
-        empty: 'No projects in this category yet.',
+        empty: 'No portfolio items in this category yet.',
         subTypes: { logo: 'Logo', mockup: 'Mockup', poster: 'Poster', print: 'Print' },
         deliverables: 'Deliverables',
         zoom: 'View full image'
-      },
-      process: {
-        eyebrow: 'HOW WE RISE',
-        title: 'A Proven Process.',
-        accent: 'Zero Guesswork.',
-        desc: 'Four focused stages that take your idea from conversation to conversion.',
-        steps: [
-          { title: 'Discovery & Strategy', desc: 'We align on goals, audience, and success metrics before designing a single screen.' },
-          { title: 'UI/UX Blueprint', desc: 'Wireframes, visual systems, and interactive prototypes that make your vision tangible.' },
-          { title: 'Development & Testing', desc: 'Clean, type-safe engineering with rigorous QA, accessibility, and speed budgets.' },
-          { title: 'Launch & Growth', desc: 'Monitored deployment, analytics, SEO, and ongoing iteration as your business scales.' }
-        ]
-      },
-      reviews: {
+      },      reviews: {
         eyebrow: 'CLIENT VOICES',
         title: 'Built With Trust.',
         accent: 'Backed by Results.',
@@ -126,7 +113,7 @@
     },
     fr: {
       code: 'fr', label: 'FR', name: 'Français',
-      nav: { home: 'Accueil', services: 'Services', work: 'Projets', process: 'Processus', reviews: 'Avis', contact: 'Contact', cta: 'Parlons-en', admin: 'Admin', status: 'Disponible pour nouveaux projets' },
+      nav: { home: 'Accueil', services: 'Services', work: 'Portfolio', reviews: 'Avis', contact: 'Contact', cta: 'Parlons-en', admin: 'Admin', status: 'Disponible pour nouveaux projets', play: 'Lire la musique', pause: 'Mettre en pause', mute: 'Couper le son', unmute: 'Réactiver le son', volume: 'Volume' },
       hero: {
         badge: 'DÉVELOPPEMENT WEB & DESIGN NEXT-GEN',
         before: 'Nous ne créons pas seulement des sites. Nous faisons',
@@ -141,7 +128,7 @@
         scroll: 'Défiler pour explorer'
       },
       metrics: {
-        projects: 'Projets Lancés',
+        projects: 'Éléments du Portfolio',
         speed: 'Vitesse & Performance',
         tailored: 'Sur Mesure à 100%',
         conversion: 'Boost de Conversion Client'
@@ -154,31 +141,18 @@
         learn: 'En Savoir Plus'
       },
       work: {
-        eyebrow: 'RÉALISATIONS',
+        eyebrow: 'PORTFOLIO SÉLECTIONNÉ',
         title: 'La Preuve en',
         accent: 'Pixels.',
-        desc: 'Des produits réels, des résultats mesurables. Découvrez une sélection de projets conçus pour performer.',
+        desc: 'Des produits réels, des résultats mesurables. Découvrez une sélection de réalisations conçues pour performer.',
         filters: { all: 'Tous', 'web-apps': 'Apps Web', ecommerce: 'E-Commerce', 'ui-ux': 'UI/UX', saas: 'SaaS', 'graphic-design': 'Graphisme' },
         live: 'Voir le Site',
         caseStudy: 'Étude de Cas',
-        empty: 'Aucun projet dans cette catégorie pour le moment.',
+        empty: 'Aucun élément dans cette catégorie pour le moment.',
         subTypes: { logo: 'Logo', mockup: 'Maquette', poster: 'Affiche', print: 'Print' },
         deliverables: 'Livrables',
         zoom: 'Voir l’image'
-      },
-      process: {
-        eyebrow: 'COMMENT NOUS DÉCOLLONS',
-        title: 'Un Processus Éprouvé.',
-        accent: 'Zéro Improvisation.',
-        desc: 'Quatre étapes ciblées pour transformer votre idée en conversion.',
-        steps: [
-          { title: 'Découverte & Stratégie', desc: 'Nous alignons objectifs, audience et indicateurs de succès avant toute conception.' },
-          { title: 'Blueprint UI/UX', desc: 'Wireframes, systèmes visuels et prototypes interactifs qui rendent votre vision tangible.' },
-          { title: 'Développement & Tests', desc: 'Ingénierie propre et typée, avec QA rigoureuse, accessibilité et objectifs de vitesse.' },
-          { title: 'Lancement & Croissance', desc: 'Déploiement supervisé, analytics, SEO et itérations continues pour accompagner votre croissance.' }
-        ]
-      },
-      reviews: {
+      },      reviews: {
         eyebrow: 'PAROLES DE CLIENTS',
         title: 'Bâti sur la Confiance.',
         accent: 'Validé par les Résultats.',
@@ -238,7 +212,7 @@
     },
     ar: {
       code: 'ar', label: 'AR', name: 'العربية',
-      nav: { home: 'الرئيسية', services: 'الخدمات', work: 'الأعمال', process: 'المنهجية', reviews: 'آراء العملاء', contact: 'تواصل معنا', cta: 'لنتحدث', admin: 'الإدارة', status: 'متاحون لمشاريع جديدة' },
+      nav: { home: 'الرئيسية', services: 'الخدمات', work: 'معرض الأعمال', reviews: 'آراء العملاء', contact: 'تواصل معنا', cta: 'لنتحدث', admin: 'الإدارة', status: 'متاحون لمشاريع جديدة', play: 'تشغيل الموسيقى', pause: 'إيقاف الموسيقى', mute: 'كتم الصوت', unmute: 'إلغاء الكتم', volume: 'مستوى الصوت' },
       hero: {
         badge: 'تطوير الويب والتصميم من الجيل القادم',
         before: 'لا نبني مجرد مواقع.. بل',
@@ -253,7 +227,7 @@
         scroll: 'مرّر للاستكشاف'
       },
       metrics: {
-        projects: 'مشروعاً تم إطلاقه',
+        projects: 'عنصراً في معرض الأعمال',
         speed: 'السرعة والأداء',
         tailored: 'تصميم مخصص بالكامل',
         conversion: 'مضاعفة معدل التحويل'
@@ -266,31 +240,18 @@
         learn: 'اعرف المزيد'
       },
       work: {
-        eyebrow: 'أعمال مختارة',
+        eyebrow: 'معرض أعمال مختار',
         title: 'الإثبات في',
         accent: 'التفاصيل.',
-        desc: 'منتجات حقيقية ونتائج قابلة للقياس. استكشف مجموعة من الإطلاقات المصممة لتحقق الأداء.',
+        desc: 'منتجات حقيقية ونتائج قابلة للقياس. استكشف مجموعة من الأعمال المصممة لتحقق الأداء.',
         filters: { all: 'الكل', 'web-apps': 'تطبيقات الويب', ecommerce: 'التجارة الإلكترونية', 'ui-ux': 'واجهة وتجربة', saas: 'منصات SaaS', 'graphic-design': 'الإنفوغراف' },
         live: 'عرض الموقع',
         caseStudy: 'دراسة الحالة',
-        empty: 'لا توجد مشاريع في هذه الفئة حالياً.',
+        empty: 'لا توجد عناصر في هذه الفئة حالياً.',
         subTypes: { logo: 'شعار', mockup: 'موكاب', poster: 'ملصق', print: 'مطبوعات' },
         deliverables: 'التسليمات',
         zoom: 'عرض الصورة'
-      },
-      process: {
-        eyebrow: 'كيف نرتقي',
-        title: 'منهجية واضحة.',
-        accent: 'بلا تخمين.',
-        desc: 'أربع مراحل مركّزة تنقل فكرتك من الحوار إلى النتائج.',
-        steps: [
-          { title: 'الاكتشاف والاستراتيجية', desc: 'نتفق على الأهداف والجمهور ومؤشرات النجاح قبل رسم أي شاشة.' },
-          { title: 'مخطط UI/UX', desc: 'هياكل أولية وأنظمة بصرية ونماذج تفاعلية تجعل رؤيتك ملموسة.' },
-          { title: 'التطوير والاختبار', desc: 'هندسة نظيفة وآمنة مع اختبارات دقيقة ومعايير سرعة وإتاحة عالية.' },
-          { title: 'الإطلاق والنمو', desc: 'نشر مُراقب وتحليلات وتحسين محركات بحث وتطوير مستمر مع نمو أعمالك.' }
-        ]
-      },
-      reviews: {
+      },      reviews: {
         eyebrow: 'آراء عملائنا',
         title: 'ثقة تُبنى',
         accent: 'بنتائج حقيقية.',
@@ -352,12 +313,12 @@
 
   const ADMIN_I18N = {
     en: {
-      dashboard: 'Overview', all: 'All', services: 'Services', projects: 'Projects', reviews: 'Reviews Moderation', leads: 'Leads', settings: 'Settings', contact: 'Contact Settings',
+      dashboard: 'Overview', all: 'All', services: 'Services', projects: 'Portfolio', reviews: 'Reviews Moderation', leads: 'Leads', settings: 'Settings', contact: 'Contact Settings',
       title: 'Admin Dashboard', subtitle: 'Manage every part of your Novarise portfolio in real time.',
       loginTitle: 'Protected Access', loginDesc: 'Enter your admin password to manage content.', password: 'Password', unlock: 'Unlock Dashboard', wrongPass: 'Incorrect password. Please try again.',
-      backSite: 'View Website', logout: 'Lock Panel', stats: { services: 'Active Services', projects: 'Published Projects', reviews: 'Approved Reviews', leads: 'New Inquiries', pending: 'Pending Reviews' },
+      backSite: 'View Website', logout: 'Lock Panel', stats: { services: 'Active Services', projects: 'Portfolio Items', reviews: 'Approved Reviews', leads: 'New Inquiries', pending: 'Pending Reviews' },
       add: 'Add New', edit: 'Edit', delete: 'Delete', save: 'Save Changes', cancel: 'Cancel', confirmDelete: 'Delete this item permanently?',
-      fields: { status: 'Status', active: 'Active', draft: 'Draft', icon: 'Icon', tags: 'Tags (comma separated)', title: 'Title', description: 'Description', category: 'Category', image: 'Cover Image URL', upload: 'Upload Image', result: 'Client Result Badge', liveUrl: 'Live Project URL', caseUrl: 'Case Study URL', name: 'Client Name', company: 'Company', role: 'Role', rating: 'Star Rating', quote: 'Review / Comment', initials: 'Avatar Initials', color: 'Avatar Color', subType: 'Graphic Sub-type', deliverables: 'Deliverable Tags (comma separated)', featured: 'Featured', order: 'Order' },
+      fields: { status: 'Status', active: 'Active', draft: 'Draft', icon: 'Icon', tags: 'Tags (comma separated)', title: 'Title', description: 'Description', category: 'Category', image: 'Cover Image URL', upload: 'Upload Image', result: 'Client Result Badge', liveUrl: 'Live Portfolio URL', caseUrl: 'Case Study URL', name: 'Client Name', company: 'Company', role: 'Role', rating: 'Star Rating', quote: 'Review / Comment', initials: 'Avatar Initials', color: 'Avatar Color', subType: 'Graphic Sub-type', deliverables: 'Deliverable Tags (comma separated)', featured: 'Featured', order: 'Order' },
       tabs: { content: 'Content', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'No inquiries yet. Submitted contact forms appear here.',
       settingsTitle: 'Settings & Data', changePass: 'Change Admin Password', currentPass: 'Current Password', newPass: 'New Password', savePass: 'Update Password', passUpdated: 'Password updated.', passMismatch: 'Current password is incorrect.',
@@ -369,15 +330,16 @@
       reviewStatus: 'Review status', source: 'Source', manual: 'Manual', visitor: 'Visitor submission',
       contactSettings: 'Contact Settings', contactDesc: 'Edit the contact details and social links shown on the public website.',
       cEmail: 'Primary Email', cPhone: 'Phone / WhatsApp', cLocation: 'Location / Availability Note', cResponse: 'Response-time Badge', cSocials: 'Social Links', saveContact: 'Save Contact Settings',
+      audioSettings: 'Ambient Music', audioDesc: 'Set a background track for the website (local path like assets/audio/track.mp3 or an https URL). Playback starts only when a visitor clicks Play.', audioUrl: 'Track URL / Path', audioDefault: 'Use default track', audioSave: 'Save Audio Settings', audioPreview: 'Preview',
       subTypes: { logo: 'Logo', mockup: 'Mockup', poster: 'Poster', print: 'Print' }, moveUp: 'Move up', moveDown: 'Move down'
     },
     fr: {
-      dashboard: 'Vue d’ensemble', all: 'Tous', services: 'Services', projects: 'Projets', reviews: 'Modération des Avis', leads: 'Demandes', settings: 'Paramètres', contact: 'Coordonnées',
+      dashboard: 'Vue d’ensemble', all: 'Tous', services: 'Services', projects: 'Portfolio', reviews: 'Modération des Avis', leads: 'Demandes', settings: 'Paramètres', contact: 'Coordonnées',
       title: 'Tableau de Bord Admin', subtitle: 'Gérez tout votre portfolio Novarise en temps réel.',
       loginTitle: 'Accès Protégé', loginDesc: 'Saisissez votre mot de passe administrateur.', password: 'Mot de passe', unlock: 'Déverrouiller', wrongPass: 'Mot de passe incorrect. Réessayez.',
-      backSite: 'Voir le Site', logout: 'Verrouiller', stats: { services: 'Services Actifs', projects: 'Projets Publiés', reviews: 'Avis Approuvés', leads: 'Nouvelles Demandes', pending: 'Avis en Attente' },
+      backSite: 'Voir le Site', logout: 'Verrouiller', stats: { services: 'Services Actifs', projects: 'Éléments du portfolio', reviews: 'Avis Approuvés', leads: 'Nouvelles Demandes', pending: 'Avis en Attente' },
       add: 'Ajouter', edit: 'Modifier', delete: 'Supprimer', save: 'Enregistrer', cancel: 'Annuler', confirmDelete: 'Supprimer définitivement cet élément ?',
-      fields: { status: 'Statut', active: 'Actif', draft: 'Brouillon', icon: 'Icône', tags: 'Tags (séparés par des virgules)', title: 'Titre', description: 'Description', category: 'Catégorie', image: 'URL de l’image', upload: 'Importer une image', result: 'Badge de Résultat', liveUrl: 'URL du Projet', caseUrl: 'URL de l’Étude de Cas', name: 'Nom du Client', company: 'Entreprise', role: 'Fonction', rating: 'Note', quote: 'Avis / Commentaire', initials: 'Initiales', color: 'Couleur de l’Avatar', subType: 'Sous-type Graphique', deliverables: 'Livrables (séparés par des virgules)', featured: 'Mis en avant', order: 'Ordre' },
+      fields: { status: 'Statut', active: 'Actif', draft: 'Brouillon', icon: 'Icône', tags: 'Tags (séparés par des virgules)', title: 'Titre', description: 'Description', category: 'Catégorie', image: 'URL de l’image', upload: 'Importer une image', result: 'Badge de Résultat', liveUrl: 'URL du Portfolio', caseUrl: 'URL de l’Étude de Cas', name: 'Nom du Client', company: 'Entreprise', role: 'Fonction', rating: 'Note', quote: 'Avis / Commentaire', initials: 'Initiales', color: 'Couleur de l’Avatar', subType: 'Sous-type Graphique', deliverables: 'Livrables (séparés par des virgules)', featured: 'Mis en avant', order: 'Ordre' },
       tabs: { content: 'Contenu', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'Aucune demande pour le moment.',
       settingsTitle: 'Paramètres & Données', changePass: 'Changer le Mot de Passe', currentPass: 'Mot de Passe Actuel', newPass: 'Nouveau Mot de Passe', savePass: 'Mettre à Jour', passUpdated: 'Mot de passe mis à jour.', passMismatch: 'Le mot de passe actuel est incorrect.',
@@ -389,15 +351,16 @@
       reviewStatus: 'Statut de l’avis', source: 'Source', manual: 'Manuel', visitor: 'Avis visiteur',
       contactSettings: 'Coordonnées du Site', contactDesc: 'Modifiez les coordonnées et liens sociaux affichés sur le site public.',
       cEmail: 'E-mail Principal', cPhone: 'Téléphone / WhatsApp', cLocation: 'Localisation / Disponibilité', cResponse: 'Badge de Temps de Réponse', cSocials: 'Liens Sociaux', saveContact: 'Enregistrer les Coordonnées',
+      audioSettings: 'Musique d’ambiance', audioDesc: 'Définissez une piste de fond (chemin local comme assets/audio/track.mp3 ou URL https). La lecture ne démarre que lorsque le visiteur clique sur Lecture.', audioUrl: 'URL / Chemin de la piste', audioDefault: 'Utiliser la piste par défaut', audioSave: 'Enregistrer l’audio', audioPreview: 'Aperçu',
       subTypes: { logo: 'Logo', mockup: 'Maquette', poster: 'Affiche', print: 'Print' }, moveUp: 'Monter', moveDown: 'Descendre'
     },
     ar: {
-      dashboard: 'نظرة عامة', all: 'الكل', services: 'الخدمات', projects: 'المشاريع', reviews: 'إدارة الآراء', leads: 'الاستفسارات', settings: 'الإعدادات', contact: 'بيانات التواصل',
+      dashboard: 'نظرة عامة', all: 'الكل', services: 'الخدمات', projects: 'معرض الأعمال', reviews: 'إدارة الآراء', leads: 'الاستفسارات', settings: 'الإعدادات', contact: 'بيانات التواصل',
       title: 'لوحة تحكم الإدارة', subtitle: 'أدر محتوى موقع Novarise بالكامل في الوقت الفعلي.',
       loginTitle: 'دخول محمي', loginDesc: 'أدخل كلمة مرور الإدارة لإدارة المحتوى.', password: 'كلمة المرور', unlock: 'فتح اللوحة', wrongPass: 'كلمة المرور غير صحيحة. حاول مجدداً.',
-      backSite: 'عرض الموقع', logout: 'قفل اللوحة', stats: { services: 'الخدمات النشطة', projects: 'المشاريع المنشورة', reviews: 'الآراء المعتمدة', leads: 'الاستفسارات الجديدة', pending: 'آراء بانتظار المراجعة' },
+      backSite: 'عرض الموقع', logout: 'قفل اللوحة', stats: { services: 'الخدمات النشطة', projects: 'عناصر معرض الأعمال', reviews: 'الآراء المعتمدة', leads: 'الاستفسارات الجديدة', pending: 'آراء بانتظار المراجعة' },
       add: 'إضافة جديد', edit: 'تعديل', delete: 'حذف', save: 'حفظ التغييرات', cancel: 'إلغاء', confirmDelete: 'هل تريد حذف هذا العنصر نهائياً؟',
-      fields: { status: 'الحالة', active: 'نشط', draft: 'مسودة', icon: 'الأيقونة', tags: 'الوسوم (مفصولة بفاصلة)', title: 'العنوان', description: 'الوصف', category: 'الفئة', image: 'رابط الصورة', upload: 'رفع صورة', result: 'شارة النتيجة', liveUrl: 'رابط المشروع المباشر', caseUrl: 'رابط دراسة الحالة', name: 'اسم العميل', company: 'الشركة', role: 'المنصب', rating: 'التقييم بالنجوم', quote: 'الرأي / التعليق', initials: 'أحرف الاسم', color: 'لون الصورة الرمزية', subType: 'نوع التصميم', deliverables: 'وسوم التسليمات (مفصولة بفاصلة)', featured: 'مميز', order: 'الترتيب' },
+      fields: { status: 'الحالة', active: 'نشط', draft: 'مسودة', icon: 'الأيقونة', tags: 'الوسوم (مفصولة بفاصلة)', title: 'العنوان', description: 'الوصف', category: 'الفئة', image: 'رابط الصورة', upload: 'رفع صورة', result: 'شارة النتيجة', liveUrl: 'رابط المعرض المباشر', caseUrl: 'رابط دراسة الحالة', name: 'اسم العميل', company: 'الشركة', role: 'المنصب', rating: 'التقييم بالنجوم', quote: 'الرأي / التعليق', initials: 'أحرف الاسم', color: 'لون الصورة الرمزية', subType: 'نوع التصميم', deliverables: 'وسوم التسليمات (مفصولة بفاصلة)', featured: 'مميز', order: 'الترتيب' },
       tabs: { content: 'المحتوى', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'لا توجد استفسارات بعد. تظهر هنا نماذج التواصل المرسلة.',
       settingsTitle: 'الإعدادات والبيانات', changePass: 'تغيير كلمة المرور', currentPass: 'كلمة المرور الحالية', newPass: 'كلمة المرور الجديدة', savePass: 'تحديث كلمة المرور', passUpdated: 'تم تحديث كلمة المرور.', passMismatch: 'كلمة المرور الحالية غير صحيحة.',
@@ -409,9 +372,16 @@
       reviewStatus: 'حالة الرأي', source: 'المصدر', manual: 'يدوي', visitor: 'رأي زائر',
       contactSettings: 'إعدادات التواصل', contactDesc: 'عدّل بيانات التواصل وروابط التواصل الاجتماعي الظاهرة في الموقع.',
       cEmail: 'البريد الإلكتروني الأساسي', cPhone: 'الهاتف / واتساب', cLocation: 'الموقع / ملاحظة التوفر', cResponse: 'شارة وقت الاستجابة', cSocials: 'روابط التواصل الاجتماعي', saveContact: 'حفظ إعدادات التواصل',
+      audioSettings: 'الموسيقى الخلفية', audioDesc: 'حدد مقطعاً صوتياً لخلفية الموقع (مسار محلي مثل assets/audio/track.mp3 أو رابط https). لن يبدأ التشغيل إلا عندما يضغط الزائر تشغيل.', audioUrl: 'رابط / مسار المقطع', audioDefault: 'استخدام المقطع الافتراضي', audioSave: 'حفظ إعدادات الصوت', audioPreview: 'معاينة',
       subTypes: { logo: 'شعار', mockup: 'موكاب', poster: 'ملصق', print: 'مطبوعات' }, moveUp: 'تحريك للأعلى', moveDown: 'تحريك للأسفل'
     }
   };
+
+  const defaultAudio = () => ({
+    url: 'assets/audio/track.mp3',
+    enabled: true,
+    label: { en: 'Ambient', fr: 'Ambiance', ar: 'أجواء' }
+  });
 
   const defaultContact = () => ({
     email: 'hello@novarise.studio',
@@ -430,7 +400,7 @@
   const seed = () => ({
     version: 3,
     adminPassword: DEFAULT_PASSWORD,
-    settings: { contact: defaultContact() },
+    settings: { contact: defaultContact(), audio: defaultAudio() },
     services: [
       {
         id: 'svc-1', icon: 'Code2', status: 'active', tags: ['React', 'Next.js', 'Full-Stack'],
@@ -676,6 +646,12 @@
     return out;
   }
 
+  function normalizeAudio(input) {
+    const d = defaultAudio();
+    const a = (input && typeof input === 'object') ? input : {};
+    return { ...d, ...a, url: ((a.url || d.url || '') + '').trim() || d.url, enabled: a.enabled !== false };
+  }
+
   function normalizeData(data) {
     const base = seed();
     const d = data || {};
@@ -683,7 +659,7 @@
       ...base,
       ...d,
       adminPassword: d.adminPassword || DEFAULT_PASSWORD,
-      settings: { ...base.settings, ...(d.settings || {}), contact: normalizeContact((d.settings && d.settings.contact) || d.contact) },
+      settings: { ...base.settings, ...(d.settings || {}), contact: normalizeContact((d.settings && d.settings.contact) || d.contact), audio: normalizeAudio((d.settings && d.settings.audio) || d.audio) },
       services: Array.isArray(d.services) ? d.services : base.services,
       projects: (Array.isArray(d.projects) ? d.projects : base.projects).map(normalizeProject),
       testimonials: (Array.isArray(d.testimonials) ? d.testimonials : base.testimonials).map(normalizeReview),
@@ -712,6 +688,6 @@
 
   window.NV = {
     I18N, ADMIN_I18N, seed, load, save, tr, clone, emptyTr, normalizeData,
-    asset, BASE, DEFAULT_PASSWORD, STORAGE_KEY
+    asset, BASE, DEFAULT_PASSWORD, STORAGE_KEY, defaultAudio, defaultContact
   };
 })();

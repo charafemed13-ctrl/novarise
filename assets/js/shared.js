@@ -106,7 +106,7 @@
     const {
       scrollYProgress
     } = useScroll();
-    const deepen = useTransform(scrollYProgress, [0, 0.4, 1], [0, 0.14, 0.34]);
+    const deepen = useTransform(scrollYProgress, [0, 0.4, 1], [0, 0.08, 0.20]);
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
       className: "fixed-bg",
       "aria-hidden": "true",

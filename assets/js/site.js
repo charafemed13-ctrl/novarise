@@ -54,6 +54,11 @@
     const [reviewSent, setReviewSent] = useState(false);
     const [reviewOpen, setReviewOpen] = useState(false);
     const [lightbox, setLightbox] = useState(null);
+    const [audioPlaying, setAudioPlaying] = useState(false);
+    const [audioMuted, setAudioMuted] = useState(false);
+    const [audioVolume, setAudioVolume] = useState(0.35);
+    const [audioReady, setAudioReady] = useState(false);
+    const audioRef = useRef(null);
     const lastSubmit = useRef(0);
     const lastReviewSubmit = useRef(0);
     const t = NV.I18N[lang] || NV.I18N.en;
@@ -62,6 +67,20 @@
       applyDocumentLang(lang);
       localStorage.setItem('novarise-lang', lang);
     }, [lang]);
+    useEffect(() => {
+      const el = audioRef.current;
+      if (!el) return;
+      const onEnded = () => setAudioPlaying(false);
+      const onPause = () => {
+        if (el.ended) setAudioPlaying(false);
+      };
+      el.addEventListener('ended', onEnded);
+      el.addEventListener('pause', onPause);
+      return () => {
+        el.removeEventListener('ended', onEnded);
+        el.removeEventListener('pause', onPause);
+      };
+    }, []);
     useEffect(() => {
       document.title = 'NOVARISE — Rise Beyond Code | ' + t.hero.badge;
     }, [t]);
@@ -96,9 +115,58 @@
       responseTime: {},
       socials: {}
     };
+    const audioCfg = data.settings && data.settings.audio || {
+      url: 'assets/audio/track.mp3',
+      enabled: true
+    };
+    const audioSrc = useMemo(() => {
+      const u = (audioCfg.url || '').trim();
+      if (!u) return NV.asset('audio/track.mp3');
+      if (/^(https?:|data:|blob:)/i.test(u)) return u;
+      return NV.asset(u.replace(/^\/+/, '').replace(/^assets\//, ''));
+    }, [audioCfg.url]);
+    const toggleAudio = async () => {
+      const el = audioRef.current;
+      if (!el) return;
+      if (audioPlaying) {
+        el.pause();
+        setAudioPlaying(false);
+        return;
+      }
+      try {
+        el.volume = audioMuted ? 0 : audioVolume;
+        await el.play();
+        setAudioPlaying(true);
+        setAudioReady(true);
+      } catch (e) {
+        setAudioPlaying(false);
+      }
+    };
+    const toggleMute = () => {
+      const el = audioRef.current;
+      const next = !audioMuted;
+      setAudioMuted(next);
+      if (el) el.volume = next ? 0 : audioVolume;
+    };
+    const onVolume = v => {
+      const val = Math.max(0, Math.min(1, Number(v)));
+      setAudioVolume(val);
+      if (val > 0 && audioMuted) setAudioMuted(false);
+      const el = audioRef.current;
+      if (el) {
+        el.volume = audioMuted && val === audioVolume ? 0 : val;
+        el.muted = false;
+      }
+    };
+    useEffect(() => {
+      const el = audioRef.current;
+      if (el) {
+        el.volume = audioMuted ? 0 : audioVolume;
+      }
+    }, [audioVolume, audioMuted, audioSrc]);
     const maxReview = Math.max(0, reviews.length - perView);
     const safeReviewIdx = Math.min(reviewIdx, maxReview);
-    const nav = [['#home', t.nav.home], ['#services', t.nav.services], ['#work', t.nav.work], ['#process', t.nav.process], ['#reviews', t.nav.reviews], ['#contact', t.nav.contact]];
+    const nav = [['#home', t.nav.home], ['#services', t.nav.services], ['#work', t.nav.work], ['#reviews', t.nav.reviews], ['#contact', t.nav.contact]];
     const submit = e => {
       if (e) e.preventDefault();
       if (Date.now() - lastSubmit.current < 250) return;
@@ -467,7 +535,7 @@
     }, t.work.desc)), /*#__PURE__*/React.createElement("div", {
       className: "filters",
       role: "group",
-      "aria-label": "Project categories"
+      "aria-label": "Portfolio categories"
     }, Object.entries(t.work.filters).map(([key, label]) => /*#__PURE__*/React.createElement("button", {
       key: key,
       type: "button",
@@ -594,37 +662,6 @@
         className: "flip-rtl"
       })))));
     }))))), /*#__PURE__*/React.createElement("section", {
-      id: "process",
-      className: "section"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "container"
-    }, /*#__PURE__*/React.createElement(Reveal, {
-      className: "section-head"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "eyebrow"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "eyebrow-line"
-    }), t.process.eyebrow), /*#__PURE__*/React.createElement("h2", {
-      className: "section-title"
-    }, /*#__PURE__*/React.createElement(GradientHeading, {
-      before: t.process.title,
-      accent: t.process.accent
-    })), /*#__PURE__*/React.createElement("p", {
-      className: "section-desc"
-    }, t.process.desc)), /*#__PURE__*/React.createElement("div", {
-      className: "timeline"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "timeline-line",
-      "aria-hidden": "true"
-    }), t.process.steps.map((step, i) => /*#__PURE__*/React.createElement(Reveal, {
-      key: i,
-      delay: i * 0.08,
-      className: "step"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: `step-marker step-marker--${i}`
-    }, ['01', '02', '03', '04'][i]), /*#__PURE__*/React.createElement("div", {
-      className: "step-card"
-    }, /*#__PURE__*/React.createElement("h3", null, step.title), /*#__PURE__*/React.createElement("p", null, step.desc))))))), /*#__PURE__*/React.createElement("section", {
       id: "reviews",
       className: "section"
     }, /*#__PURE__*/React.createElement("div", {
@@ -1071,7 +1108,49 @@
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "Lock",
       size: 13
-    }), " ", t.nav.admin))), /*#__PURE__*/React.createElement(AnimatePresence, null, lightbox && /*#__PURE__*/React.createElement(motion.div, {
+    }), " ", t.nav.admin))), audioCfg.enabled !== false && /*#__PURE__*/React.createElement("div", {
+      className: `audio-player ${audioPlaying ? 'is-playing' : ''}`,
+      "aria-label": "Ambient music player"
+    }, /*#__PURE__*/React.createElement("audio", {
+      ref: audioRef,
+      src: audioSrc,
+      preload: "none",
+      loop: true
+    }), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "audio-btn audio-btn--main",
+      onClick: toggleAudio,
+      "aria-label": audioPlaying ? t.nav.pause || 'Pause' : t.nav.play || 'Play',
+      title: audioPlaying ? t.nav.pause || 'Pause' : t.nav.play || 'Play'
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: audioPlaying ? 'Pause' : 'Play',
+      size: 16
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "audio-meta"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "audio-label"
+    }, L(audioCfg.label) || 'Ambient'), /*#__PURE__*/React.createElement("div", {
+      className: "audio-wave",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("span", null))), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "audio-btn",
+      onClick: toggleMute,
+      "aria-label": audioMuted || audioVolume === 0 ? t.nav.unmute || 'Unmute' : t.nav.mute || 'Mute',
+      title: audioMuted || audioVolume === 0 ? t.nav.unmute || 'Unmute' : t.nav.mute || 'Mute'
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: audioMuted || audioVolume === 0 ? 'VolumeX' : audioVolume < 0.5 ? 'Volume1' : 'Volume2',
+      size: 15
+    })), /*#__PURE__*/React.createElement("input", {
+      className: "audio-volume",
+      type: "range",
+      min: "0",
+      max: "1",
+      step: "0.01",
+      value: audioMuted ? 0 : audioVolume,
+      onChange: e => onVolume(e.target.value),
+      "aria-label": t.nav.volume || 'Volume'
+    })), /*#__PURE__*/React.createElement(AnimatePresence, null, lightbox && /*#__PURE__*/React.createElement(motion.div, {
       className: "lightbox-backdrop",
       initial: {
         opacity: 0

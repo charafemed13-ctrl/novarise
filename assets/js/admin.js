@@ -864,6 +864,118 @@
       }), " ", t.saveContact))));
     }
 
+    /* ---------- Audio Settings editor ---------- */
+    function AudioSettingsPanel() {
+      const def = () => NV.defaultAudio ? NV.defaultAudio() : {
+        url: 'assets/audio/track.mp3',
+        enabled: true
+      };
+      const [f, setF] = useState(() => NV.clone(data.settings && data.settings.audio || def()));
+      const audioRefLocal = useRef(null);
+      const [previewing, setPreviewing] = useState(false);
+      useEffect(() => {
+        setF(NV.clone(data.settings && data.settings.audio || def()));
+      }, [data.settings && data.settings.audio && data.settings.audio.url, data.settings && data.settings.audio && data.settings.audio.enabled]);
+      const resolved = (() => {
+        const u = (f.url || '').trim();
+        if (!u) return NV.asset('audio/track.mp3');
+        if (/^(https?:|data:|blob:)/i.test(u)) return u;
+        return NV.asset(u.replace(/^\/+/, '').replace(/^assets\//, ''));
+      })();
+      const save = () => {
+        update({
+          ...data,
+          settings: {
+            ...(data.settings || {}),
+            audio: {
+              ...f,
+              url: (f.url || '').trim() || 'assets/audio/track.mp3',
+              enabled: f.enabled !== false
+            }
+          }
+        });
+        notify(t.saved);
+      };
+      const resetDefault = () => setF(def());
+      const togglePreview = async () => {
+        const el = audioRefLocal.current;
+        if (!el) return;
+        if (previewing) {
+          el.pause();
+          setPreviewing(false);
+          return;
+        }
+        try {
+          el.volume = 0.35;
+          await el.play();
+          setPreviewing(true);
+        } catch (e) {
+          setPreviewing(false);
+        }
+      };
+      return /*#__PURE__*/React.createElement("div", {
+        className: "admin-card contact-settings-card"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "admin-card-head"
+      }, /*#__PURE__*/React.createElement("h3", null, /*#__PURE__*/React.createElement(Icon, {
+        name: "Music",
+        size: 18
+      }), " ", t.audioSettings || 'Ambient Music')), /*#__PURE__*/React.createElement("p", {
+        className: "admin-note"
+      }, t.audioDesc || ''), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.audioUrl || 'Track URL / Path'), /*#__PURE__*/React.createElement("input", {
+        dir: "ltr",
+        value: f.url || '',
+        onChange: e => setF({
+          ...f,
+          url: e.target.value
+        }),
+        placeholder: "assets/audio/track.mp3 or https://..."
+      })), /*#__PURE__*/React.createElement("label", {
+        className: "check-row"
+      }, /*#__PURE__*/React.createElement("input", {
+        type: "checkbox",
+        checked: f.enabled !== false,
+        onChange: e => setF({
+          ...f,
+          enabled: e.target.checked
+        })
+      }), " ", t.fields.active), /*#__PURE__*/React.createElement("audio", {
+        ref: audioRefLocal,
+        src: resolved,
+        preload: "none",
+        onEnded: () => setPreviewing(false),
+        onPause: () => {
+          if (audioRefLocal.current && audioRefLocal.current.ended) setPreviewing(false);
+        }
+      }), /*#__PURE__*/React.createElement("div", {
+        className: "admin-editor-actions",
+        style: {
+          justifyContent: 'flex-start',
+          flexWrap: 'wrap'
+        }
+      }, /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "btn btn--glass btn--sm",
+        onClick: togglePreview
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: previewing ? 'Pause' : 'Play',
+        size: 14
+      }), " ", previewing ? t.pause || 'Pause' : t.audioPreview || 'Preview'), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "btn btn--glass btn--sm",
+        onClick: resetDefault
+      }, t.audioDefault || 'Use default'), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        className: "btn btn--glow btn--sm",
+        onClick: save
+      }, /*#__PURE__*/React.createElement(Icon, {
+        name: "Save",
+        size: 14
+      }), " ", t.audioSave || 'Save Audio Settings')));
+    }
+
     /* ---------- LOGIN GATE ---------- */
     if (!unlocked) {
       return /*#__PURE__*/React.createElement("div", {
@@ -1406,7 +1518,7 @@
         y: 0
       },
       className: "admin-panel admin-settings"
-    }, /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement(AudioSettingsPanel, null), /*#__PURE__*/React.createElement("div", {
       className: "admin-card"
     }, /*#__PURE__*/React.createElement("h3", null, t.changePass), /*#__PURE__*/React.createElement("form", {
       onSubmit: changePass,

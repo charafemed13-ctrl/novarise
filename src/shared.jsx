@@ -48,7 +48,7 @@
 
   function FixedBackdrop() {
     const { scrollYProgress } = useScroll();
-    const deepen = useTransform(scrollYProgress, [0, 0.4, 1], [0, 0.14, 0.34]);
+    const deepen = useTransform(scrollYProgress, [0, 0.4, 1], [0, 0.08, 0.20]);
     return (
       <>
         <div className="fixed-bg" aria-hidden="true" style={{ backgroundImage: `url("${NV.asset('img/novarise-bg.jpeg')}")` }} />
