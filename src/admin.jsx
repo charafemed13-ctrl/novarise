@@ -74,6 +74,11 @@
       update({ ...data, [key]: (data[key] || []).filter(x => x.id !== id) });
       notify(t.deleted);
     };
+    const toggleService = id => {
+      const services = (data.services || []).map(s => s.id === id ? { ...s, status: s.status === 'disabled' ? 'active' : 'disabled' } : s);
+      update({ ...data, services });
+    };
+
     const moveGraphic = (id, dir) => {
       const list = data.projects.map((p, i) => ({ ...p, order: p.order != null ? p.order : i }))
         .filter(p => p.category === 'graphic-design')
@@ -167,17 +172,17 @@
     /* ---------- Service editor ---------- */
     function ServiceEditor({ item }) {
       const [f, setF] = useState(() => item ? NV.clone(item) : {
-        id: uid('svc'), icon: 'Code2', status: 'active', tags: [], title: NV.emptyTr(), description: NV.emptyTr()
+        id: uid('svc'), icon: 'Code2', status: 'active', kind: 'creative', tags: [], title: NV.emptyTr(), description: NV.emptyTr()
       });
       const [tags, setTags] = useState((f.tags || []).join(', '));
       const save = e => {
         e.preventDefault();
-        upsert('service', { ...f, tags: tags.split(',').map(s => s.trim()).filter(Boolean) });
+        upsert('service', { ...f, status: f.status === 'disabled' ? 'disabled' : 'active', kind: f.kind === 'b2b' ? 'b2b' : 'creative', tags: tags.split(',').map(s => s.trim()).filter(Boolean) });
       };
       return (
         <motion.form className="admin-editor" onSubmit={save} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <div className="admin-editor-head"><h3>{item ? t.edit : t.add} · {t.services}</h3></div>
-          <div className="admin-grid-2">
+          <div className="admin-grid-3">
             <div className="admin-field">
               <label>{t.fields.icon}</label>
               <select value={f.icon} onChange={e => setF({ ...f, icon: e.target.value })}>
@@ -186,9 +191,16 @@
             </div>
             <div className="admin-field">
               <label>{t.fields.status}</label>
-              <select value={f.status} onChange={e => setF({ ...f, status: e.target.value })}>
-                <option value="active">{t.fields.active}</option>
-                <option value="draft">{t.fields.draft}</option>
+              <select value={f.status === 'disabled' ? 'disabled' : 'active'} onChange={e => setF({ ...f, status: e.target.value })}>
+                <option value="active">{t.fields.active} / {t.fields.enabled || t.fields.active}</option>
+                <option value="disabled">{t.fields.disabled || 'Disabled'}</option>
+              </select>
+            </div>
+            <div className="admin-field">
+              <label>{t.fields.kind}</label>
+              <select value={f.kind === 'b2b' ? 'b2b' : 'creative'} onChange={e => setF({ ...f, kind: e.target.value })}>
+                <option value="creative">{t.fields.creative}</option>
+                <option value="b2b">{t.fields.b2b}</option>
               </select>
             </div>
           </div>
@@ -196,7 +208,7 @@
           <TriField label={t.fields.description} value={f.description} onChange={v => setF({ ...f, description: v })} multiline />
           <div className="admin-field">
             <label>{t.fields.tags}</label>
-            <input value={tags} onChange={e => setTags(e.target.value)} placeholder="React, Next.js, Full-Stack" />
+            <input value={tags} onChange={e => setTags(e.target.value)} placeholder="Brand Identity, Logo Suite, Print-Ready" />
           </div>
           <div className="admin-editor-actions">
             <button type="button" className="btn btn--glass btn--sm" onClick={() => setEditing(null)}>{t.cancel}</button>
@@ -501,7 +513,7 @@
     ];
     const pendingReviews = (data.testimonials || []).filter(r => (r.status || 'approved') === 'pending').length;
     const counts = {
-      services: data.services.filter(s => s.status !== 'draft').length,
+      services: data.services.filter(s => s.status !== 'disabled' && s.status !== 'draft').length,
       projects: data.projects.length,
       reviews: data.testimonials.filter(r => (r.status || 'approved') === 'approved').length,
       leads: (data.leads || []).length
@@ -585,20 +597,47 @@
           {tab === 'services' && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="admin-panel">
               <div className="admin-panel-head">
-                <h3>{t.services} <small>({data.services.length} {t.itemsCount})</small></h3>
+                <h3>{t.services} <small>({(data.services || []).filter(s => s.kind !== 'b2b').length} {t.itemsCount})</small></h3>
                 {!editing && <button type="button" className="btn btn--glow btn--sm" onClick={() => setEditing({ kind: 'service', item: null })}><Icon name="Plus" size={15} /> {t.add}</button>}
               </div>
               {editing?.kind === 'service' && <ServiceEditor item={editing.item} />}
               <div className="admin-list">
-                {data.services.map(s => (
-                  <div className="admin-row" key={s.id}>
+                {(data.services || []).filter(s => s.kind !== 'b2b').map((s, idx) => (
+                  <div className={`admin-row ${s.status === 'disabled' ? 'is-disabled-row' : ''}`} key={s.id}>
+                    <span className="admin-row-num">0{idx + 1}</span>
                     <span className="admin-row-icon"><Icon name={s.icon || 'Code2'} size={19} /></span>
                     <div className="admin-row-main">
                       <strong>{tr(s.title, lang)}</strong>
                       <small>{tr(s.description, lang)}</small>
                       <div className="mini-tags">{(s.tags || []).map((tg, i) => <span key={i}>{tg}</span>)}</div>
                     </div>
-                    <span className={`status-badge ${s.status === 'draft' ? 'is-draft' : ''}`}>{s.status === 'draft' ? t.fields.draft : t.fields.active}</span>
+                    <span className={`status-badge ${s.status === 'disabled' ? 'is-draft' : ''}`}>{s.status === 'disabled' ? (t.fields.disabled || 'Disabled') : t.fields.active}</span>
+                    <button type="button" className={`btn btn--glass btn--xs ${s.status === 'disabled' ? '' : 'is-active'}`} onClick={() => toggleService(s.id)}>
+                      <Icon name={s.status === 'disabled' ? 'EyeOff' : 'Eye'} size={14} /> {s.status === 'disabled' ? (t.fields.disabled || 'Disabled') : (t.fields.enabled || t.fields.active)}
+                    </button>
+                    <button type="button" className="icon-btn" aria-label={t.edit} onClick={() => setEditing({ kind: 'service', item: s })}><Icon name="Pencil" size={16} /></button>
+                    <button type="button" className="icon-danger" aria-label={t.delete} onClick={() => remove('service', s.id)}><Icon name="Trash2" size={16} /></button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="admin-panel-head" style={{ marginTop: 26 }}>
+                <h3>{t.b2bSection || 'B2B / Systems'}</h3>
+              </div>
+              <p className="admin-note" style={{ marginTop: 0 }}>{t.b2bDesc}</p>
+              <div className="admin-list">
+                {(data.services || []).filter(s => s.kind === 'b2b').map(s => (
+                  <div className={`admin-row ${s.status === 'disabled' ? 'is-disabled-row' : ''}`} key={s.id}>
+                    <span className="admin-row-icon"><Icon name={s.icon || 'BarChart3'} size={19} /></span>
+                    <div className="admin-row-main">
+                      <strong>{tr(s.title, lang)}</strong>
+                      <small>{tr(s.description, lang)}</small>
+                      <div className="mini-tags">{(s.tags || []).map((tg, i) => <span key={i}>{tg}</span>)}</div>
+                    </div>
+                    <span className={`status-badge ${s.status === 'disabled' ? 'is-draft' : ''}`}>{s.status === 'disabled' ? (t.fields.disabled || 'Disabled') : t.fields.active}</span>
+                    <button type="button" className={`btn btn--glass btn--xs ${s.status === 'disabled' ? '' : 'is-active'}`} onClick={() => toggleService(s.id)}>
+                      <Icon name={s.status === 'disabled' ? 'EyeOff' : 'Eye'} size={14} /> {s.status === 'disabled' ? (t.fields.disabled || 'Disabled') : (t.fields.enabled || t.fields.active)}
+                    </button>
                     <button type="button" className="icon-btn" aria-label={t.edit} onClick={() => setEditing({ kind: 'service', item: s })}><Icon name="Pencil" size={16} /></button>
                     <button type="button" className="icon-danger" aria-label={t.delete} onClick={() => remove('service', s.id)}><Icon name="Trash2" size={16} /></button>
                   </div>

@@ -47,8 +47,10 @@
       name: '',
       role: '',
       rating: 5,
-      comment: ''
+      comment: '',
+      website: ''
     });
+    const lastReviewAt = useRef(0);
     const [reviewErrors, setReviewErrors] = useState({});
     const [reviewSending, setReviewSending] = useState(false);
     const [reviewSent, setReviewSent] = useState(false);
@@ -102,7 +104,8 @@
       window.addEventListener('resize', calc);
       return () => window.removeEventListener('resize', calc);
     }, []);
-    const services = useMemo(() => data.services.filter(s => s.status !== 'draft'), [data.services]);
+    const services = useMemo(() => data.services.filter(s => s.status !== 'disabled' && s.status !== 'draft' && s.kind !== 'b2b'), [data.services]);
+    const b2bServices = useMemo(() => data.services.filter(s => s.kind === 'b2b' && s.status !== 'disabled' && s.status !== 'draft'), [data.services]);
     const projects = useMemo(() => {
       const list = (data.projects || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
       return filter === 'all' ? list : list.filter(p => p.category === filter);
@@ -218,7 +221,14 @@
     };
     const submitReview = e => {
       if (e) e.preventDefault();
+      if (reviewForm.website) return; // honeypot: silently ignore bots
       if (Date.now() - lastReviewSubmit.current < 250) return;
+      if (Date.now() - lastReviewAt.current < 30000) {
+        setReviewErrors({
+          comment: t.reviews && t.reviews.errCooldown || 'Please wait before submitting another review.'
+        });
+        return;
+      }
       lastReviewSubmit.current = Date.now();
       const err = {};
       if (reviewForm.name.trim().length < 2) err.name = t.reviews.errName;
@@ -257,11 +267,13 @@
         });
         setReviewSending(false);
         setReviewSent(true);
+        lastReviewAt.current = Date.now();
         setReviewForm({
           name: '',
           role: '',
           rating: 5,
-          comment: ''
+          comment: '',
+          website: ''
         });
       }, 450);
     };
@@ -490,7 +502,7 @@
     })), /*#__PURE__*/React.createElement("p", {
       className: "section-desc"
     }, t.services.desc)), /*#__PURE__*/React.createElement("div", {
-      className: "services-grid"
+      className: "services-grid services-grid--six"
     }, services.map((s, i) => /*#__PURE__*/React.createElement(Reveal, {
       key: s.id,
       delay: i * 0.07,
@@ -500,7 +512,7 @@
     }, /*#__PURE__*/React.createElement("span", {
       className: "service-num"
     }, "0", i + 1), /*#__PURE__*/React.createElement("div", {
-      className: `service-icon service-icon--${['purple', 'cyan', 'amber', 'green'][i % 4]}`
+      className: `service-icon service-icon--${['purple', 'cyan', 'amber', 'green', 'purple', 'cyan'][i % 6]}`
     }, /*#__PURE__*/React.createElement(Icon, {
       name: s.icon || 'Code2',
       size: 26
@@ -515,7 +527,49 @@
       name: "ArrowRight",
       size: 16,
       className: "flip-rtl"
-    })))))), /*#__PURE__*/React.createElement(Reveal, {
+    })))))), b2bServices.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "b2b-block"
+    }, /*#__PURE__*/React.createElement(Reveal, {
+      className: "section-head section-head--b2b"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "eyebrow"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "eyebrow-line"
+    }), t.services.b2bEyebrow), /*#__PURE__*/React.createElement("h3", {
+      className: "b2b-title"
+    }, /*#__PURE__*/React.createElement(GradientHeading, {
+      before: t.services.b2bTitle,
+      accent: t.services.b2bAccent
+    })), /*#__PURE__*/React.createElement("p", {
+      className: "section-desc"
+    }, t.services.b2bDesc)), /*#__PURE__*/React.createElement("div", {
+      className: "b2b-grid"
+    }, b2bServices.map((s, i) => /*#__PURE__*/React.createElement(Reveal, {
+      key: s.id,
+      delay: i * 0.08
+    }, /*#__PURE__*/React.createElement("article", {
+      className: "service-card service-card--b2b"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "b2b-card-top"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "service-icon service-icon--amber"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: s.icon || 'BarChart3',
+      size: 26
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "b2b-badge"
+    }, t.services.b2bEyebrow)), /*#__PURE__*/React.createElement("h3", null, L(s.title)), /*#__PURE__*/React.createElement("p", null, L(s.description)), (s.tags || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "tag-row"
+    }, s.tags.map((tag, j) => /*#__PURE__*/React.createElement("span", {
+      key: j
+    }, tag))), /*#__PURE__*/React.createElement("a", {
+      href: "#contact",
+      className: "learn-link"
+    }, t.services.learn, " ", /*#__PURE__*/React.createElement(Icon, {
+      name: "ArrowRight",
+      size: 16,
+      className: "flip-rtl"
+    }))))))), /*#__PURE__*/React.createElement(Reveal, {
       className: "pricing-note"
     }, /*#__PURE__*/React.createElement("span", {
       className: "pricing-note-icon"
@@ -820,6 +874,17 @@
     }, reviewForm.rating, "/5")), reviewErrors.rating && /*#__PURE__*/React.createElement("span", {
       className: "field-error"
     }, reviewErrors.rating)), /*#__PURE__*/React.createElement("div", {
+      className: "hp-field",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("label", null, "Website"), /*#__PURE__*/React.createElement("input", {
+      tabIndex: "-1",
+      autoComplete: "off",
+      value: reviewForm.website,
+      onChange: e => setReviewForm({
+        ...reviewForm,
+        website: e.target.value
+      })
+    })), /*#__PURE__*/React.createElement("div", {
       className: `field ${reviewErrors.comment ? 'has-error' : ''}`
     }, /*#__PURE__*/React.createElement("label", null, t.reviews.comment), /*#__PURE__*/React.createElement("textarea", {
       rows: "4",
@@ -1059,7 +1124,7 @@
       href: href
     }, label))), /*#__PURE__*/React.createElement("div", {
       className: "footer-col"
-    }, /*#__PURE__*/React.createElement("h4", null, t.footer.services), services.slice(0, 4).map(s => /*#__PURE__*/React.createElement("a", {
+    }, /*#__PURE__*/React.createElement("h4", null, t.footer.services), data.services.filter(s => s.status !== 'disabled' && s.status !== 'draft').slice(0, 6).map(s => /*#__PURE__*/React.createElement("a", {
       key: s.id,
       href: "#services"
     }, L(s.title)))), /*#__PURE__*/React.createElement("div", {

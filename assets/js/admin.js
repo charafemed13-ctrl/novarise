@@ -101,6 +101,16 @@
       });
       notify(t.deleted);
     };
+    const toggleService = id => {
+      const services = (data.services || []).map(s => s.id === id ? {
+        ...s,
+        status: s.status === 'disabled' ? 'active' : 'disabled'
+      } : s);
+      update({
+        ...data,
+        services
+      });
+    };
     const moveGraphic = (id, dir) => {
       const list = data.projects.map((p, i) => ({
         ...p,
@@ -262,6 +272,7 @@
         id: uid('svc'),
         icon: 'Code2',
         status: 'active',
+        kind: 'creative',
         tags: [],
         title: NV.emptyTr(),
         description: NV.emptyTr()
@@ -271,6 +282,8 @@
         e.preventDefault();
         upsert('service', {
           ...f,
+          status: f.status === 'disabled' ? 'disabled' : 'active',
+          kind: f.kind === 'b2b' ? 'b2b' : 'creative',
           tags: tags.split(',').map(s => s.trim()).filter(Boolean)
         });
       };
@@ -288,7 +301,7 @@
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-editor-head"
       }, /*#__PURE__*/React.createElement("h3", null, item ? t.edit : t.add, " \xB7 ", t.services)), /*#__PURE__*/React.createElement("div", {
-        className: "admin-grid-2"
+        className: "admin-grid-3"
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-field"
       }, /*#__PURE__*/React.createElement("label", null, t.fields.icon), /*#__PURE__*/React.createElement("select", {
@@ -303,16 +316,28 @@
       }, ic)))), /*#__PURE__*/React.createElement("div", {
         className: "admin-field"
       }, /*#__PURE__*/React.createElement("label", null, t.fields.status), /*#__PURE__*/React.createElement("select", {
-        value: f.status,
+        value: f.status === 'disabled' ? 'disabled' : 'active',
         onChange: e => setF({
           ...f,
           status: e.target.value
         })
       }, /*#__PURE__*/React.createElement("option", {
         value: "active"
-      }, t.fields.active), /*#__PURE__*/React.createElement("option", {
-        value: "draft"
-      }, t.fields.draft)))), /*#__PURE__*/React.createElement(TriField, {
+      }, t.fields.active, " / ", t.fields.enabled || t.fields.active), /*#__PURE__*/React.createElement("option", {
+        value: "disabled"
+      }, t.fields.disabled || 'Disabled'))), /*#__PURE__*/React.createElement("div", {
+        className: "admin-field"
+      }, /*#__PURE__*/React.createElement("label", null, t.fields.kind), /*#__PURE__*/React.createElement("select", {
+        value: f.kind === 'b2b' ? 'b2b' : 'creative',
+        onChange: e => setF({
+          ...f,
+          kind: e.target.value
+        })
+      }, /*#__PURE__*/React.createElement("option", {
+        value: "creative"
+      }, t.fields.creative), /*#__PURE__*/React.createElement("option", {
+        value: "b2b"
+      }, t.fields.b2b)))), /*#__PURE__*/React.createElement(TriField, {
         label: t.fields.title,
         value: f.title,
         onChange: v => setF({
@@ -332,7 +357,7 @@
       }, /*#__PURE__*/React.createElement("label", null, t.fields.tags), /*#__PURE__*/React.createElement("input", {
         value: tags,
         onChange: e => setTags(e.target.value),
-        placeholder: "React, Next.js, Full-Stack"
+        placeholder: "Brand Identity, Logo Suite, Print-Ready"
       })), /*#__PURE__*/React.createElement("div", {
         className: "admin-editor-actions"
       }, /*#__PURE__*/React.createElement("button", {
@@ -1090,7 +1115,7 @@
     const tabs = [['overview', 'LayoutDashboard', t.dashboard], ['services', 'Blocks', t.services], ['projects', 'FolderKanban', t.projects], ['graphic', 'Palette', siteT.work.filters['graphic-design']], ['reviews', 'MessageSquareQuote', t.reviews], ['contact', 'Mail', t.contact], ['leads', 'Inbox', t.leads], ['settings', 'Settings', t.settings]];
     const pendingReviews = (data.testimonials || []).filter(r => (r.status || 'approved') === 'pending').length;
     const counts = {
-      services: data.services.filter(s => s.status !== 'draft').length,
+      services: data.services.filter(s => s.status !== 'disabled' && s.status !== 'draft').length,
       projects: data.projects.length,
       reviews: data.testimonials.filter(r => (r.status || 'approved') === 'approved').length,
       leads: (data.leads || []).length
@@ -1243,7 +1268,7 @@
       className: "admin-panel"
     }, /*#__PURE__*/React.createElement("div", {
       className: "admin-panel-head"
-    }, /*#__PURE__*/React.createElement("h3", null, t.services, " ", /*#__PURE__*/React.createElement("small", null, "(", data.services.length, " ", t.itemsCount, ")")), !editing && /*#__PURE__*/React.createElement("button", {
+    }, /*#__PURE__*/React.createElement("h3", null, t.services, " ", /*#__PURE__*/React.createElement("small", null, "(", (data.services || []).filter(s => s.kind !== 'b2b').length, " ", t.itemsCount, ")")), !editing && /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "btn btn--glow btn--sm",
       onClick: () => setEditing({
@@ -1257,10 +1282,12 @@
       item: editing.item
     }), /*#__PURE__*/React.createElement("div", {
       className: "admin-list"
-    }, data.services.map(s => /*#__PURE__*/React.createElement("div", {
-      className: "admin-row",
+    }, (data.services || []).filter(s => s.kind !== 'b2b').map((s, idx) => /*#__PURE__*/React.createElement("div", {
+      className: `admin-row ${s.status === 'disabled' ? 'is-disabled-row' : ''}`,
       key: s.id
     }, /*#__PURE__*/React.createElement("span", {
+      className: "admin-row-num"
+    }, "0", idx + 1), /*#__PURE__*/React.createElement("span", {
       className: "admin-row-icon"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: s.icon || 'Code2',
@@ -1272,8 +1299,69 @@
     }, (s.tags || []).map((tg, i) => /*#__PURE__*/React.createElement("span", {
       key: i
     }, tg)))), /*#__PURE__*/React.createElement("span", {
-      className: `status-badge ${s.status === 'draft' ? 'is-draft' : ''}`
-    }, s.status === 'draft' ? t.fields.draft : t.fields.active), /*#__PURE__*/React.createElement("button", {
+      className: `status-badge ${s.status === 'disabled' ? 'is-draft' : ''}`
+    }, s.status === 'disabled' ? t.fields.disabled || 'Disabled' : t.fields.active), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: `btn btn--glass btn--xs ${s.status === 'disabled' ? '' : 'is-active'}`,
+      onClick: () => toggleService(s.id)
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: s.status === 'disabled' ? 'EyeOff' : 'Eye',
+      size: 14
+    }), " ", s.status === 'disabled' ? t.fields.disabled || 'Disabled' : t.fields.enabled || t.fields.active), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "icon-btn",
+      "aria-label": t.edit,
+      onClick: () => setEditing({
+        kind: 'service',
+        item: s
+      })
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Pencil",
+      size: 16
+    })), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "icon-danger",
+      "aria-label": t.delete,
+      onClick: () => remove('service', s.id)
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Trash2",
+      size: 16
+    }))))), /*#__PURE__*/React.createElement("div", {
+      className: "admin-panel-head",
+      style: {
+        marginTop: 26
+      }
+    }, /*#__PURE__*/React.createElement("h3", null, t.b2bSection || 'B2B / Systems')), /*#__PURE__*/React.createElement("p", {
+      className: "admin-note",
+      style: {
+        marginTop: 0
+      }
+    }, t.b2bDesc), /*#__PURE__*/React.createElement("div", {
+      className: "admin-list"
+    }, (data.services || []).filter(s => s.kind === 'b2b').map(s => /*#__PURE__*/React.createElement("div", {
+      className: `admin-row ${s.status === 'disabled' ? 'is-disabled-row' : ''}`,
+      key: s.id
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "admin-row-icon"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: s.icon || 'BarChart3',
+      size: 19
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "admin-row-main"
+    }, /*#__PURE__*/React.createElement("strong", null, tr(s.title, lang)), /*#__PURE__*/React.createElement("small", null, tr(s.description, lang)), /*#__PURE__*/React.createElement("div", {
+      className: "mini-tags"
+    }, (s.tags || []).map((tg, i) => /*#__PURE__*/React.createElement("span", {
+      key: i
+    }, tg)))), /*#__PURE__*/React.createElement("span", {
+      className: `status-badge ${s.status === 'disabled' ? 'is-draft' : ''}`
+    }, s.status === 'disabled' ? t.fields.disabled || 'Disabled' : t.fields.active), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: `btn btn--glass btn--xs ${s.status === 'disabled' ? '' : 'is-active'}`,
+      onClick: () => toggleService(s.id)
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: s.status === 'disabled' ? 'EyeOff' : 'Eye',
+      size: 14
+    }), " ", s.status === 'disabled' ? t.fields.disabled || 'Disabled' : t.fields.enabled || t.fields.active), /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "icon-btn",
       "aria-label": t.edit,

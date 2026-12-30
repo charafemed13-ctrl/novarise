@@ -264,7 +264,8 @@ html.is-arabic .hero-title { line-height: 1.32; letter-spacing: 0; font-size: cl
 .metric-label { margin-top: 3px; font-size: .82rem; color: #C7D1E6; }
 
 /* ---------- Services ---------- */
-.services-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; }
+.services-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; }
+.services-grid--six .service-card { min-height: 100%; }
 .service-card {
   position: relative; display: flex; flex-direction: column; height: 100%;
   padding: 28px 24px 24px; border-radius: var(--radius);
@@ -474,6 +475,7 @@ html[dir="rtl"] .footer-col > a:hover { transform: translateX(-3px); }
   .services-grid, .timeline { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .timeline-line { display: none; }
 }
+@media (max-width: 680px) { .services-grid { grid-template-columns: 1fr; } .b2b-card-top { flex-direction: column; } }
 @media (max-width: 960px) {
   .desktop-nav, .header-actions .btn--glow { display: none; }
   .nav-toggle { display: flex; }
@@ -692,3 +694,20 @@ html.is-arabic .audio-label { font-family: Cairo, sans-serif; letter-spacing: 0;
   border-color: rgba(123, 92, 255, .32);
 }
 .pricing-note--inline p { font-size: .78rem; line-height: 1.55; color: #D8E1F2; }
+
+/* ---------- Services 01-06 / B2B ---------- */
+.services-grid--six .service-card { padding: 30px 28px 26px; }
+.service-card .service-num { top: 22px; inset-inline-end: 22px; font-size: 11px; letter-spacing: .12em; color: #A7B4D4; opacity: .9; }
+.service-card h3 { margin-top: 2px; line-height: 1.2; min-height: 2.4em; }
+.b2b-block { margin-top: 42px; padding-top: 30px; border-top: 1px solid rgba(167,139,250,.18); }
+.section-head--b2b { margin-bottom: 22px; }
+.b2b-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.15; letter-spacing: -.03em; color: #fff; }
+.b2b-grid { display: grid; grid-template-columns: minmax(0, 860px); }
+.service-card--b2b { min-height: 0; background: linear-gradient(180deg, rgba(24,20,38,.9), rgba(11,14,26,.84)); border-color: rgba(245,158,11,.26); }
+.service-card--b2b:hover { box-shadow: 0 24px 60px rgba(0,0,0,.42), 0 0 46px rgba(245,158,11,.12); }
+.b2b-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+.b2b-badge { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FCD34D; background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.28); white-space: nowrap; }
+.hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.admin-row-num { font-family: var(--font-mono); font-size: 11px; color: var(--muted); min-width: 28px; }
+.is-disabled-row { opacity: .62; }
+.is-disabled-row .admin-row-main strong { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.25); }

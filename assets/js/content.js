@@ -40,7 +40,11 @@
         title: 'Services Built to',
         accent: 'Make You Rise.',
         desc: 'Strategy, design, and engineering under one roof — crafted for brands that refuse to blend in.',
-        learn: 'Learn More'
+        learn: 'Learn more',
+        b2bEyebrow: 'B2B / SYSTEMS',
+        b2bTitle: 'Operational Intelligence for',
+        b2bAccent: 'Growing Teams.',
+        b2bDesc: 'A dedicated business-systems track, separate from our creative studio services.'
       },
       work: {
         eyebrow: 'SELECTED PORTFOLIO',
@@ -72,6 +76,7 @@
         sending: 'Submitting…',
         success: 'Thank you! Your review was submitted and is pending approval.',
         errName: 'Please enter your name.',
+        errCooldown: 'Please wait a moment before submitting another review.',
         errComment: 'Please write a short review (10+ characters).',
         errRating: 'Please select a rating.'
       },
@@ -140,7 +145,11 @@
         title: 'Des Services Conçus Pour',
         accent: 'Vous Faire Décoller.',
         desc: 'Stratégie, design et ingénierie réunis sous un même toit — pour les marques qui refusent de se fondre dans la masse.',
-        learn: 'En Savoir Plus'
+        learn: 'En savoir plus',
+        b2bEyebrow: 'B2B / SYSTÈMES',
+        b2bTitle: 'Intelligence opérationnelle pour',
+        b2bAccent: 'les équipes en croissance.',
+        b2bDesc: 'Un pôle systèmes métier dédié, séparé de nos services créatifs.'
       },
       work: {
         eyebrow: 'PORTFOLIO SÉLECTIONNÉ',
@@ -172,6 +181,7 @@
         sending: 'Envoi…',
         success: 'Merci ! Votre avis a été envoyé et sera visible après validation.',
         errName: 'Veuillez saisir votre nom.',
+        errCooldown: "Veuillez patienter un instant avant d'envoyer un autre avis.",
         errComment: 'Veuillez écrire un avis (10 caractères minimum).',
         errRating: 'Veuillez sélectionner une note.'
       },
@@ -240,7 +250,11 @@
         title: 'خدمات تجعل علامتك',
         accent: 'ترتقي إلى الأعلى.',
         desc: 'الاستراتيجية والتصميم والهندسة تحت سقف واحد — لعلامات ترفض أن تكون مجرد نسخة من الآخرين.',
-        learn: 'اعرف المزيد'
+        learn: 'اعرف المزيد',
+        b2bEyebrow: 'أعمال B2B / أنظمة',
+        b2bTitle: 'ذكاء تشغيلي لـ',
+        b2bAccent: 'الفرق المتنامية.',
+        b2bDesc: 'مسار مخصص للأنظمة التجارية، منفصل عن خدماتنا الإبداعية.'
       },
       work: {
         eyebrow: 'معرض أعمال مختار',
@@ -272,6 +286,7 @@
         sending: 'جارٍ الإرسال…',
         success: 'شكراً لك! تم إرسال رأيك وهو بانتظار الموافقة.',
         errName: 'يرجى إدخال اسمك.',
+        errCooldown: 'يرجى الانتظار لحظة قبل إرسال تقييم آخر.',
         errComment: 'يرجى كتابة رأي قصير (10 أحرف على الأقل).',
         errRating: 'يرجى اختيار التقييم.'
       },
@@ -321,12 +336,14 @@
       loginTitle: 'Protected Access', loginDesc: 'Enter your admin password to manage content.', password: 'Password', unlock: 'Unlock Dashboard', wrongPass: 'Incorrect password. Please try again.',
       backSite: 'View Website', logout: 'Lock Panel', stats: { services: 'Active Services', projects: 'Portfolio Items', reviews: 'Approved Reviews', leads: 'New Inquiries', pending: 'Pending Reviews' },
       add: 'Add New', edit: 'Edit', delete: 'Delete', save: 'Save Changes', cancel: 'Cancel', confirmDelete: 'Delete this item permanently?',
-      fields: { status: 'Status', active: 'Active', draft: 'Draft', icon: 'Icon', tags: 'Tags (comma separated)', title: 'Title', description: 'Description', category: 'Category', image: 'Cover Image URL', upload: 'Upload Image', result: 'Client Result Badge', liveUrl: 'Live Portfolio URL', caseUrl: 'Case Study URL', name: 'Client Name', company: 'Company', role: 'Role', rating: 'Star Rating', quote: 'Review / Comment', initials: 'Avatar Initials', color: 'Avatar Color', subType: 'Graphic Sub-type', deliverables: 'Deliverable Tags (comma separated)', featured: 'Featured', order: 'Order' },
+      fields: { status: 'Status', active: 'Active', draft: 'Draft', disabled: 'Disabled', enabled: 'Enabled', kind: 'Section', creative: 'Creative (01–06)', b2b: 'B2B / Systems', icon: 'Icon', tags: 'Tags (comma separated)', title: 'Title', description: 'Description', category: 'Category', image: 'Cover Image URL', upload: 'Upload Image', result: 'Client Result Badge', liveUrl: 'Live Portfolio URL', caseUrl: 'Case Study URL', name: 'Client Name', company: 'Company', role: 'Role', rating: 'Star Rating', quote: 'Review / Comment', initials: 'Avatar Initials', color: 'Avatar Color', subType: 'Graphic Sub-type', deliverables: 'Deliverable Tags (comma separated)', featured: 'Featured', order: 'Order' },
       tabs: { content: 'Content', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'No inquiries yet. Submitted contact forms appear here.',
       settingsTitle: 'Settings & Data', changePass: 'Change Admin Password', currentPass: 'Current Password', newPass: 'New Password', savePass: 'Update Password', passUpdated: 'Password updated.', passMismatch: 'Current password is incorrect.',
       exportData: 'Export JSON Backup', importData: 'Import JSON', resetData: 'Reset Demo Data', resetConfirm: 'Reset all content to demo defaults?',
       saved: 'Saved successfully.', deleted: 'Deleted.', demoNotice: 'Client-side demo authentication — connect to a server for production.',
+      b2bSection: 'B2B / Systems',
+      b2bDesc: 'This section is separate from the main 01–06 creative grid. Disable it to hide it completely from the public site.',
       noImage: 'No image', leadFrom: 'From', budget: 'Budget', message: 'Message', received: 'Received', noItems: 'Nothing here yet. Add your first item.',
       itemsCount: 'items', liveSync: 'Changes sync instantly across all 3 languages',
       approve: 'Approve', reject: 'Reject', pending: 'Pending', approved: 'Approved', rejected: 'Rejected', feature: 'Feature', unfeature: 'Unfeature', featured: 'Featured',
@@ -343,12 +360,14 @@
       loginTitle: 'Accès Protégé', loginDesc: 'Saisissez votre mot de passe administrateur.', password: 'Mot de passe', unlock: 'Déverrouiller', wrongPass: 'Mot de passe incorrect. Réessayez.',
       backSite: 'Voir le Site', logout: 'Verrouiller', stats: { services: 'Services Actifs', projects: 'Éléments du portfolio', reviews: 'Avis Approuvés', leads: 'Nouvelles Demandes', pending: 'Avis en Attente' },
       add: 'Ajouter', edit: 'Modifier', delete: 'Supprimer', save: 'Enregistrer', cancel: 'Annuler', confirmDelete: 'Supprimer définitivement cet élément ?',
-      fields: { status: 'Statut', active: 'Actif', draft: 'Brouillon', icon: 'Icône', tags: 'Tags (séparés par des virgules)', title: 'Titre', description: 'Description', category: 'Catégorie', image: 'URL de l’image', upload: 'Importer une image', result: 'Badge de Résultat', liveUrl: 'URL du Portfolio', caseUrl: 'URL de l’Étude de Cas', name: 'Nom du Client', company: 'Entreprise', role: 'Fonction', rating: 'Note', quote: 'Avis / Commentaire', initials: 'Initiales', color: 'Couleur de l’Avatar', subType: 'Sous-type Graphique', deliverables: 'Livrables (séparés par des virgules)', featured: 'Mis en avant', order: 'Ordre' },
+      fields: { status: 'Statut', active: 'Actif', draft: 'Brouillon', disabled: 'Désactivé', enabled: 'Activé', kind: 'Section', creative: 'Créatif (01–06)', b2b: 'B2B / Systèmes', icon: 'Icône', tags: 'Tags (séparés par des virgules)', title: 'Titre', description: 'Description', category: 'Catégorie', image: 'URL de l’image', upload: 'Importer une image', result: 'Badge de Résultat', liveUrl: 'URL du Portfolio', caseUrl: 'URL de l’Étude de Cas', name: 'Nom du Client', company: 'Entreprise', role: 'Fonction', rating: 'Note', quote: 'Avis / Commentaire', initials: 'Initiales', color: 'Couleur de l’Avatar', subType: 'Sous-type Graphique', deliverables: 'Livrables (séparés par des virgules)', featured: 'Mis en avant', order: 'Ordre' },
       tabs: { content: 'Contenu', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'Aucune demande pour le moment.',
       settingsTitle: 'Paramètres & Données', changePass: 'Changer le Mot de Passe', currentPass: 'Mot de Passe Actuel', newPass: 'Nouveau Mot de Passe', savePass: 'Mettre à Jour', passUpdated: 'Mot de passe mis à jour.', passMismatch: 'Le mot de passe actuel est incorrect.',
       exportData: 'Exporter JSON', importData: 'Importer JSON', resetData: 'Réinitialiser les Données', resetConfirm: 'Réinitialiser tout le contenu ?',
       saved: 'Enregistré.', deleted: 'Supprimé.', demoNotice: 'Authentification locale de démonstration — connectez un serveur en production.',
+      b2bSection: 'B2B / Systèmes',
+      b2bDesc: 'Cette section est séparée de la grille créative principale 01–06. Désactivez-la pour la masquer complètement du site public.',
       noImage: 'Sans image', leadFrom: 'De', budget: 'Budget', message: 'Message', received: 'Reçu', noItems: 'Aucun élément. Ajoutez le premier.',
       itemsCount: 'éléments', liveSync: 'Les modifications se synchronisent instantanément dans les 3 langues',
       approve: 'Approuver', reject: 'Rejeter', pending: 'En attente', approved: 'Approuvé', rejected: 'Rejeté', feature: 'Mettre en avant', unfeature: 'Retirer', featured: 'Mis en avant',
@@ -365,12 +384,14 @@
       loginTitle: 'دخول محمي', loginDesc: 'أدخل كلمة مرور الإدارة لإدارة المحتوى.', password: 'كلمة المرور', unlock: 'فتح اللوحة', wrongPass: 'كلمة المرور غير صحيحة. حاول مجدداً.',
       backSite: 'عرض الموقع', logout: 'قفل اللوحة', stats: { services: 'الخدمات النشطة', projects: 'عناصر معرض الأعمال', reviews: 'الآراء المعتمدة', leads: 'الاستفسارات الجديدة', pending: 'آراء بانتظار المراجعة' },
       add: 'إضافة جديد', edit: 'تعديل', delete: 'حذف', save: 'حفظ التغييرات', cancel: 'إلغاء', confirmDelete: 'هل تريد حذف هذا العنصر نهائياً؟',
-      fields: { status: 'الحالة', active: 'نشط', draft: 'مسودة', icon: 'الأيقونة', tags: 'الوسوم (مفصولة بفاصلة)', title: 'العنوان', description: 'الوصف', category: 'الفئة', image: 'رابط الصورة', upload: 'رفع صورة', result: 'شارة النتيجة', liveUrl: 'رابط المعرض المباشر', caseUrl: 'رابط دراسة الحالة', name: 'اسم العميل', company: 'الشركة', role: 'المنصب', rating: 'التقييم بالنجوم', quote: 'الرأي / التعليق', initials: 'أحرف الاسم', color: 'لون الصورة الرمزية', subType: 'نوع التصميم', deliverables: 'وسوم التسليمات (مفصولة بفاصلة)', featured: 'مميز', order: 'الترتيب' },
+      fields: { status: 'الحالة', active: 'نشط', draft: 'مسودة', disabled: 'معطّل', enabled: 'مفعّل', kind: 'القسم', creative: 'إبداعي (01–06)', b2b: 'أعمال B2B / أنظمة', icon: 'الأيقونة', tags: 'الوسوم (مفصولة بفاصلة)', title: 'العنوان', description: 'الوصف', category: 'الفئة', image: 'رابط الصورة', upload: 'رفع صورة', result: 'شارة النتيجة', liveUrl: 'رابط المعرض المباشر', caseUrl: 'رابط دراسة الحالة', name: 'اسم العميل', company: 'الشركة', role: 'المنصب', rating: 'التقييم بالنجوم', quote: 'الرأي / التعليق', initials: 'أحرف الاسم', color: 'لون الصورة الرمزية', subType: 'نوع التصميم', deliverables: 'وسوم التسليمات (مفصولة بفاصلة)', featured: 'مميز', order: 'الترتيب' },
       tabs: { content: 'المحتوى', en: 'English', fr: 'Français', ar: 'العربية' },
       emptyLeads: 'لا توجد استفسارات بعد. تظهر هنا نماذج التواصل المرسلة.',
       settingsTitle: 'الإعدادات والبيانات', changePass: 'تغيير كلمة المرور', currentPass: 'كلمة المرور الحالية', newPass: 'كلمة المرور الجديدة', savePass: 'تحديث كلمة المرور', passUpdated: 'تم تحديث كلمة المرور.', passMismatch: 'كلمة المرور الحالية غير صحيحة.',
       exportData: 'تصدير نسخة JSON', importData: 'استيراد JSON', resetData: 'استعادة البيانات التجريبية', resetConfirm: 'هل تريد استعادة كل المحتوى للوضع الافتراضي؟',
       saved: 'تم الحفظ بنجاح.', deleted: 'تم الحذف.', demoNotice: 'مصادقة محلية للعرض التجريبي — اربطها بخادم في الإنتاج.',
+      b2bSection: 'أعمال B2B / أنظمة',
+      b2bDesc: 'هذا القسم منفصل عن شبكة الخدمات الإبداعية الرئيسية 01–06. عطّله لإخفائه بالكامل من الموقع العام.',
       noImage: 'لا توجد صورة', leadFrom: 'من', budget: 'الميزانية', message: 'الرسالة', received: 'تاريخ الاستلام', noItems: 'لا يوجد شيء بعد. أضف أول عنصر.',
       itemsCount: 'عناصر', liveSync: 'تظهر التعديلات فوراً في اللغات الثلاث',
       approve: 'اعتماد', reject: 'رفض', pending: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض', feature: 'تمييز', unfeature: 'إلغاء التمييز', featured: 'مميز',
@@ -415,39 +436,66 @@
     settings: { contact: defaultContact(), audio: defaultAudio(), pricingNote: defaultPricingNote() },
     services: [
       {
-        id: 'svc-1', icon: 'Code2', status: 'active', tags: ['React', 'Next.js', 'Full-Stack'],
-        title: { en: 'Web Development', fr: 'Développement Web', ar: 'تطوير الويب' },
+        id: 'svc-1', icon: 'PenTool', status: 'active', kind: 'creative', tags: ['Brand Identity', 'Logo Suite', 'Print-Ready'],
+        title: { en: 'Logo & Label Creation', fr: 'Création de Logo & Étiquette', ar: 'تصميم الشعار والملصقات' },
         description: {
-          en: 'High-performance full-stack applications built with clean architecture, modern frameworks, and pixel-perfect precision.',
-          fr: 'Applications full-stack haute performance bâties avec une architecture propre et une précision pixel-perfect.',
-          ar: 'تطبيقات متكاملة عالية الأداء مبنية ببنية نظيفة وأطر عمل حديثة ودقة عالية في كل تفصيلة.'
+          en: 'Signature marks, cohesive visual identities, and print-ready product labels crafted to stand out on every product.',
+          fr: 'Signatures visuelles, identités cohérentes et étiquettes produit prêtes à imprimer, conçues pour se démarquer sur chaque produit.',
+          ar: 'شعارات مميزة وهويات بصرية متماسكة وملصقات منتجات جاهزة للطباعة مصممة لتبرز على كل منتج.'
         }
       },
       {
-        id: 'svc-2', icon: 'PenTool', status: 'active', tags: ['Figma', 'Prototypes', 'Design Systems'],
-        title: { en: 'UI/UX & Digital Product Design', fr: 'Design UI/UX & Produit Digital', ar: 'تصميم الواجهات والمنتجات الرقمية' },
+        id: 'svc-2', icon: 'Image', status: 'active', kind: 'creative', tags: ['Campaign', 'Social', 'Print'],
+        title: { en: 'Poster Design', fr: "Conception d'Affiche", ar: 'تصميم الملصقات الإعلانية' },
         description: {
-          en: 'Intuitive interfaces, scalable design systems, and interactive prototypes that turn complex ideas into effortless journeys.',
-          fr: 'Interfaces intuitives, systèmes de design évolutifs et prototypes interactifs pour des parcours fluides.',
-          ar: 'واجهات بديهية وأنظمة تصميم قابلة للتوسع ونماذج تفاعلية تحوّل الأفكار المعقدة إلى تجربة سلسة.'
+          en: 'Bold campaign posters and visuals engineered to stop the scroll and command attention.',
+          fr: "Affiches de campagne audacieuses et visuels conçus pour arrêter le scroll et capter l'attention.",
+          ar: 'ملصقات حملات جريئة ومرئيات مصممة لإيقاف التمرير وجذب الانتباه فوراً.'
         }
       },
       {
-        id: 'svc-3', icon: 'ShoppingBag', status: 'active', tags: ['Stripe', 'Headless', 'SaaS'],
-        title: { en: 'E-Commerce & Custom SaaS Platforms', fr: 'E-Commerce & Plateformes SaaS', ar: 'التجارة الإلكترونية ومنصات SaaS' },
+        id: 'svc-3', icon: 'Film', status: 'active', kind: 'creative', tags: ['Reels', 'Color Grading', 'Launch Edits'],
+        title: { en: 'Photo and Video Editing', fr: 'Montage Photo et Vidéo', ar: 'تحرير الصور والفيديو' },
         description: {
-          en: 'Custom storefronts, subscription platforms, and dashboards with secure payments and infrastructure ready to scale.',
-          fr: 'Boutiques sur mesure, plateformes d’abonnement et tableaux de bord avec paiements sécurisés et infrastructure évolutive.',
-          ar: 'متاجر مخصصة ومنصات اشتراك ولوحات تحكم بدفع آمن وبنية تحتية جاهزة للنمو.'
+          en: 'Crisp photo grading and high-energy edits built for reels, launches, and creators who want impact.',
+          fr: "Retouche photo précise et montages dynamiques pensés pour les reels, les lancements et les créateurs qui veulent de l'impact.",
+          ar: 'معالجة صور دقيقة ومونتاج عالي الطاقة مصمم للريلز والإطلاقات وصناع المحتوى الباحثين عن التأثير.'
         }
       },
       {
-        id: 'svc-4', icon: 'Gauge', status: 'active', tags: ['Lighthouse 100', 'SEO', 'Core Web Vitals'],
-        title: { en: 'Performance, SEO & Speed Optimization', fr: 'Performance, SEO & Optimisation', ar: 'الأداء والسرعة وتحسين SEO' },
+        id: 'svc-4', icon: 'Sparkles', status: 'active', kind: 'creative', tags: ['Kinetic Type', 'Logo Reveals', 'Transitions'],
+        title: { en: 'Motion Graphics & Animation', fr: 'Motion Design & Animation', ar: 'الموشن جرافيك والرسوم المتحركة' },
         description: {
-          en: 'Sub-second load times, technical SEO, and conversion tuning that turn every visit into measurable revenue.',
-          fr: 'Chargement sous une seconde, SEO technique et optimisation de conversion pour chaque visite.',
-          ar: 'أوقات تحميل دون الثانية، وتحسين تقني لمحركات البحث، ورفع معدل التحويل لتحقيق عائد ملموس.'
+          en: 'Kinetic type, fluid transitions, and logo reveals that turn static messages into momentum.',
+          fr: 'Typographie cinétique, transitions fluides et reveals de logo qui transforment un message statique en mouvement.',
+          ar: 'تايبوغرافيا حركية وانتقالات سلسة وكشف شعارات يحوّل الرسائل الثابتة إلى حركة مؤثرة.'
+        }
+      },
+      {
+        id: 'svc-5', icon: 'Code2', status: 'active', kind: 'creative', tags: ['Landing Pages', 'Responsive', 'Fast'],
+        title: { en: 'Website Creation', fr: 'Création de Site Web', ar: 'إنشاء المواقع' },
+        description: {
+          en: 'Sharp, responsive websites — from landing pages to flagship brand hubs — built for speed and clarity.',
+          fr: 'Sites web nets et responsives — des landing pages aux hubs de marque — conçus pour la vitesse et la clarté.',
+          ar: 'مواقع ويب حادة ومتجاوبة — من صفحات الهبوط إلى منصات العلامة الرئيسية — مبنية للسرعة والوضوح.'
+        }
+      },
+      {
+        id: 'svc-6', icon: 'ShoppingBag', status: 'active', kind: 'creative', tags: ['Storefront', 'Checkout', 'Conversion'],
+        title: { en: 'Online Store', fr: 'Boutique en Ligne', ar: 'المتجر الإلكتروني' },
+        description: {
+          en: 'Conversion-focused storefronts with clean product showcases, effortless checkout, and trust from the first click.',
+          fr: 'Boutiques orientées conversion avec vitrines produits soignées, paiement fluide et confiance dès le premier clic.',
+          ar: 'متاجر مركزة على التحويل بعرض منتجات نظيف ودفع سهل وثقة من أول نقرة.'
+        }
+      },
+      {
+        id: 'svc-7', icon: 'BarChart3', status: 'active', kind: 'b2b', tags: ['KPI Dashboards', 'Automation', 'Reporting'],
+        title: { en: 'Nova Ops Intelligence', fr: 'Nova Ops Intelligence', ar: 'Nova Ops Intelligence' },
+        description: {
+          en: 'Automated reporting workspace turning scattered spreadsheets into real-time KPIs.',
+          fr: 'Espace de reporting automatisé qui transforme des tableurs dispersés en KPI en temps réel.',
+          ar: 'مساحة تقارير مؤتمتة تحوّل جداول البيانات المتفرقة إلى مؤشرات أداء لحظية.'
         }
       }
     ],
@@ -627,6 +675,17 @@
     };
   }
 
+  function normalizeService(svc, i) {
+    const d = { id: 'svc-' + (i + 1), icon: 'Code2', status: 'active', kind: 'creative', tags: [], title: emptyTr(), description: emptyTr() };
+    const out = { ...d, ...(svc || {}) };
+    out.status = out.status === 'active' ? 'active' : 'disabled';
+    out.kind = out.kind === 'b2b' ? 'b2b' : 'creative';
+    out.tags = Array.isArray(out.tags) ? out.tags : [];
+    out.title = typeof out.title === 'string' ? { en: out.title, fr: out.title, ar: out.title } : { ...emptyTr(), ...(out.title || {}) };
+    out.description = typeof out.description === 'string' ? { en: out.description, fr: out.description, ar: out.description } : { ...emptyTr(), ...(out.description || {}) };
+    return out;
+  }
+
   function normalizeProject(p, i) {
     const d = { id: 'prj-' + (i + 1), category: 'web-apps', image: '', tags: [], deliverables: [], result: emptyTr(), liveUrl: '', caseUrl: '', title: emptyTr(), description: emptyTr(), subType: 'logo', order: i };
     const out = { ...d, ...(p || {}) };
@@ -678,7 +737,7 @@
       ...d,
       adminPassword: d.adminPassword || DEFAULT_PASSWORD,
       settings: { ...base.settings, ...(d.settings || {}), contact: normalizeContact((d.settings && d.settings.contact) || d.contact), audio: normalizeAudio((d.settings && d.settings.audio) || d.audio), pricingNote: normalizePricingNote((d.settings && d.settings.pricingNote) || d.pricingNote) },
-      services: Array.isArray(d.services) ? d.services : base.services,
+      services: (Array.isArray(d.services) ? d.services : base.services).map(normalizeService),
       projects: (Array.isArray(d.projects) ? d.projects : base.projects).map(normalizeProject),
       testimonials: (Array.isArray(d.testimonials) ? d.testimonials : base.testimonials).map(normalizeReview),
       leads: Array.isArray(d.leads) ? d.leads : []
@@ -705,7 +764,7 @@
   }
 
   window.NV = {
-    I18N, ADMIN_I18N, seed, load, save, tr, clone, emptyTr, normalizeData,
+    I18N, ADMIN_I18N, seed, load, save, tr, clone, emptyTr, normalizeData, normalizeService,
     asset, BASE, DEFAULT_PASSWORD, STORAGE_KEY, defaultAudio, defaultContact, defaultPricingNote
   };
 })();

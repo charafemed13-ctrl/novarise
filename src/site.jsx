@@ -20,7 +20,8 @@
     const [errors, setErrors] = useState({});
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
-    const [reviewForm, setReviewForm] = useState({ name: '', role: '', rating: 5, comment: '' });
+    const [reviewForm, setReviewForm] = useState({ name: '', role: '', rating: 5, comment: '', website: '' });
+    const lastReviewAt = useRef(0);
     const [reviewErrors, setReviewErrors] = useState({});
     const [reviewSending, setReviewSending] = useState(false);
     const [reviewSent, setReviewSent] = useState(false);
@@ -59,7 +60,8 @@
       return () => window.removeEventListener('resize', calc);
     }, []);
 
-    const services = useMemo(() => data.services.filter(s => s.status !== 'draft'), [data.services]);
+    const services = useMemo(() => data.services.filter(s => s.status !== 'disabled' && s.status !== 'draft' && s.kind !== 'b2b'), [data.services]);
+    const b2bServices = useMemo(() => data.services.filter(s => s.kind === 'b2b' && s.status !== 'disabled' && s.status !== 'draft'), [data.services]);
     const projects = useMemo(() => {
       const list = (data.projects || []).slice().sort((a,b) => (a.order||0)-(b.order||0));
       return filter === 'all' ? list : list.filter(p => p.category === filter);
@@ -146,7 +148,12 @@
 
     const submitReview = e => {
       if (e) e.preventDefault();
+      if (reviewForm.website) return; // honeypot: silently ignore bots
       if (Date.now() - lastReviewSubmit.current < 250) return;
+      if (Date.now() - lastReviewAt.current < 30000) {
+        setReviewErrors({ comment: (t.reviews && t.reviews.errCooldown) || 'Please wait before submitting another review.' });
+        return;
+      }
       lastReviewSubmit.current = Date.now();
       const err = {};
       if (reviewForm.name.trim().length < 2) err.name = t.reviews.errName;
@@ -169,7 +176,8 @@
         setData({ ...data, testimonials: [item, ...(data.testimonials || [])] });
         setReviewSending(false);
         setReviewSent(true);
-        setReviewForm({ name: '', role: '', rating: 5, comment: '' });
+        lastReviewAt.current = Date.now();
+        setReviewForm({ name: '', role: '', rating: 5, comment: '', website: '' });
       }, 450);
     };
 
@@ -290,12 +298,12 @@
                 <h2 className="section-title"><GradientHeading before={t.services.title} accent={t.services.accent} /></h2>
                 <p className="section-desc">{t.services.desc}</p>
               </Reveal>
-              <div className="services-grid">
+              <div className="services-grid services-grid--six">
                 {services.map((s, i) => (
                   <Reveal key={s.id} delay={i * 0.07} className="h-full">
                     <article className="service-card h-full">
                       <span className="service-num">0{i + 1}</span>
-                      <div className={`service-icon service-icon--${['purple', 'cyan', 'amber', 'green'][i % 4]}`}>
+                      <div className={`service-icon service-icon--${['purple', 'cyan', 'amber', 'green', 'purple', 'cyan'][i % 6]}`}>
                         <Icon name={s.icon || 'Code2'} size={26} />
                       </div>
                       <h3>{L(s.title)}</h3>
@@ -308,6 +316,37 @@
                   </Reveal>
                 ))}
               </div>
+
+              {b2bServices.length > 0 && (
+                <div className="b2b-block">
+                  <Reveal className="section-head section-head--b2b">
+                    <span className="eyebrow"><span className="eyebrow-line" />{t.services.b2bEyebrow}</span>
+                    <h3 className="b2b-title"><GradientHeading before={t.services.b2bTitle} accent={t.services.b2bAccent} /></h3>
+                    <p className="section-desc">{t.services.b2bDesc}</p>
+                  </Reveal>
+                  <div className="b2b-grid">
+                    {b2bServices.map((s, i) => (
+                      <Reveal key={s.id} delay={i * 0.08}>
+                        <article className="service-card service-card--b2b">
+                          <div className="b2b-card-top">
+                            <div className="service-icon service-icon--amber">
+                              <Icon name={s.icon || 'BarChart3'} size={26} />
+                            </div>
+                            <span className="b2b-badge">{t.services.b2bEyebrow}</span>
+                          </div>
+                          <h3>{L(s.title)}</h3>
+                          <p>{L(s.description)}</p>
+                          {(s.tags || []).length > 0 && (
+                            <div className="tag-row">{s.tags.map((tag, j) => <span key={j}>{tag}</span>)}</div>
+                          )}
+                          <a href="#contact" className="learn-link">{t.services.learn} <Icon name="ArrowRight" size={16} className="flip-rtl" /></a>
+                        </article>
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <Reveal className="pricing-note">
                 <span className="pricing-note-icon"><Icon name="Info" size={18} /></span>
                 <div>
@@ -495,6 +534,10 @@
                         </div>
                         {reviewErrors.rating && <span className="field-error">{reviewErrors.rating}</span>}
                       </div>
+                      <div className="hp-field" aria-hidden="true">
+                        <label>Website</label>
+                        <input tabIndex="-1" autoComplete="off" value={reviewForm.website} onChange={e => setReviewForm({ ...reviewForm, website: e.target.value })} />
+                      </div>
                       <div className={`field ${reviewErrors.comment ? 'has-error' : ''}`}>
                         <label>{t.reviews.comment}</label>
                         <textarea rows="4" value={reviewForm.comment} onChange={e => setReviewForm({ ...reviewForm, comment: e.target.value })} placeholder={t.reviews.comment} />
@@ -629,7 +672,7 @@
             </div>
             <div className="footer-col">
               <h4>{t.footer.services}</h4>
-              {services.slice(0, 4).map(s => <a key={s.id} href="#services">{L(s.title)}</a>)}
+              {data.services.filter(s => s.status !== 'disabled' && s.status !== 'draft').slice(0, 6).map(s => <a key={s.id} href="#services">{L(s.title)}</a>)}
             </div>
             <div className="footer-col">
               <h4>{t.footer.connect}</h4>
