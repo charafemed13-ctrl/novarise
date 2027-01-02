@@ -1,4 +1,4 @@
-/* NOVARISE — protected multilingual admin dashboard (JSX source) */
+/* NOVARISE-DZ — protected multilingual admin dashboard (JSX source) */
 (function () {
   'use strict';
 
@@ -46,7 +46,7 @@
       localStorage.setItem('novarise-lang', lang);
     }, [lang]);
     useEffect(() => {
-      document.title = 'NOVARISE | ' + t.title;
+      document.title = 'NOVARISE-DZ | ' + t.title;
     }, [t]);
     useEffect(() => {
       if (!toast) return;
@@ -62,7 +62,7 @@
       if (e) e.preventDefault();
       if (Date.now() - lastAction.current < 250) return;
       lastAction.current = Date.now();
-      if (passInput === (data.adminPassword || NV.DEFAULT_PASSWORD)) {
+      if (NV.passHash(passInput) === (data.adminPassword || NV.DEFAULT_PASSWORD_HASH)) {
         sessionStorage.setItem('novarise_admin_unlocked', '1');
         setUnlocked(true);
         setPassError('');
@@ -202,7 +202,7 @@
       if (e) e.preventDefault();
       if (Date.now() - lastAction.current < 250) return;
       lastAction.current = Date.now();
-      if (curPass !== (data.adminPassword || NV.DEFAULT_PASSWORD)) {
+      if (NV.passHash(curPass) !== (data.adminPassword || NV.DEFAULT_PASSWORD_HASH)) {
         notify(t.passMismatch);
         return;
       }
@@ -212,7 +212,7 @@
       }
       update({
         ...data,
-        adminPassword: newPass
+        adminPassword: NV.passHash(newPass)
       });
       setCurPass('');
       setNewPass('');
@@ -1066,14 +1066,10 @@
       }, /*#__PURE__*/React.createElement("div", {
         className: "admin-login"
       }, /*#__PURE__*/React.createElement("div", {
-        className: "admin-login-brand"
-      }, /*#__PURE__*/React.createElement(BrandMark, {
-        size: 46
-      }), /*#__PURE__*/React.createElement("span", {
+        className: "admin-login-brand gap-2.5"
+      }, /*#__PURE__*/React.createElement(BrandMark, null), /*#__PURE__*/React.createElement("span", {
         className: "brand-text"
-      }, "NOVARISE", /*#__PURE__*/React.createElement("span", {
-        className: "brand-dot"
-      }, "."))), /*#__PURE__*/React.createElement("div", {
+      }, "NOVARISE DZ")), /*#__PURE__*/React.createElement("div", {
         className: "admin-login-top"
       }, /*#__PURE__*/React.createElement(LangSwitch, {
         lang: lang,
@@ -1099,9 +1095,7 @@
         type: "button",
         className: "btn btn--primary btn--full",
         onClick: unlock
-      }, t.unlock)), /*#__PURE__*/React.createElement("p", {
-        className: "admin-demo-hint"
-      }, "Demo password: ", /*#__PURE__*/React.createElement("code", null, data.adminPassword || NV.DEFAULT_PASSWORD)), /*#__PURE__*/React.createElement("a", {
+      }, t.unlock)), /*#__PURE__*/React.createElement("a", {
         href: NV.BASE + 'index.html',
         className: "admin-back"
       }, /*#__PURE__*/React.createElement(Icon, {
@@ -1128,14 +1122,10 @@
       className: "admin-header-left"
     }, /*#__PURE__*/React.createElement("a", {
       href: NV.BASE + 'index.html',
-      className: "brand"
-    }, /*#__PURE__*/React.createElement(BrandMark, {
-      size: 34
-    }), /*#__PURE__*/React.createElement("span", {
+      className: "brand gap-2.5"
+    }, /*#__PURE__*/React.createElement(BrandMark, null), /*#__PURE__*/React.createElement("span", {
       className: "brand-text"
-    }, "NOVARISE", /*#__PURE__*/React.createElement("span", {
-      className: "brand-dot"
-    }, "."))), /*#__PURE__*/React.createElement("span", {
+    }, "NOVARISE DZ")), /*#__PURE__*/React.createElement("span", {
       className: "admin-badge"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "ShieldCheck",
@@ -1243,7 +1233,7 @@
     }, data.leads.slice(0, 5).map(l => /*#__PURE__*/React.createElement("div", {
       className: "admin-row",
       key: l.id
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, l.name), /*#__PURE__*/React.createElement("small", null, l.email, " \xB7 ", l.budget), /*#__PURE__*/React.createElement("p", null, l.details)), /*#__PURE__*/React.createElement("button", {
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, l.name), /*#__PURE__*/React.createElement("small", null, l.email, " ? ", l.budget || '?', l.serviceLabel || l.service ? ` ? ${l.serviceLabel || l.service}` : '', l.countryLabel || l.country ? ` ? ${l.countryLabel || l.country}` : ''), /*#__PURE__*/React.createElement("p", null, l.details)), /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "icon-danger",
       "aria-label": t.delete,

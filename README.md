@@ -1,4 +1,4 @@
-# NOVARISE — Rise Beyond Code
+# NOVARISE-DZ — Rise Beyond Code
 
 Multilingual (EN / FR / AR + RTL) agency portfolio with a fixed full-screen background and a password-protected `/admin` content dashboard. Fully static — no backend, no CDN requests, works offline and on GitHub Pages.
 
@@ -11,7 +11,7 @@ python -m http.server 8080
 Then open:
 
 - Site: <http://localhost:8080/>
-- Admin: <http://localhost:8080/admin/> (demo password: `Novarise2026!`)
+- Admin: <http://localhost:8080/admin/> (password is set privately in `src/content.js` as a salted digest and can be changed in **Settings → Change Admin Password**)
 
 > Serve over HTTP rather than double-clicking `index.html` so that `/admin/` links and `localStorage` share one origin.
 

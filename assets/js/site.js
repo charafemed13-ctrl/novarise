@@ -1,4 +1,4 @@
-/* NOVARISE — public multilingual dynamic portfolio (JSX source) */
+/* NOVARISE-DZ — public multilingual dynamic portfolio (JSX source) */
 (function () {
   'use strict';
 
@@ -37,6 +37,8 @@
     const [form, setForm] = useState({
       name: '',
       email: '',
+      service: '',
+      country: 'DZ',
       budget: '',
       details: ''
     });
@@ -84,7 +86,7 @@
       };
     }, []);
     useEffect(() => {
-      document.title = 'NOVARISE — Rise Beyond Code | ' + t.hero.badge;
+      document.title = 'NOVARISE-DZ — Rise Beyond Code | ' + t.hero.badge;
     }, [t]);
     useEffect(() => {
       const onScroll = () => {
@@ -112,10 +114,19 @@
     }, [data.projects, filter]);
     const reviews = useMemo(() => (data.testimonials || []).filter(r => (r.status || 'approved') === 'approved').sort((a, b) => Number(!!b.featured) - Number(!!a.featured)), [data.testimonials]);
     const contact = data.settings && data.settings.contact || {
-      email: 'hello@novarise.studio',
-      phone: '',
-      location: {},
-      responseTime: {},
+      email: 'charafemed13@gmail.com',
+      phone: '+213 6 65 63 82 90',
+      whatsapp: 'https://wa.me/213665638290',
+      location: {
+        en: 'Based in Algeria',
+        fr: 'Bas? en Alg?rie',
+        ar: '????? ?? ???????'
+      },
+      responseTime: {
+        en: 'We reply within 30 minutes max.',
+        fr: 'R?ponse en 30 minutes maximum (une demi-heure).',
+        ar: '??? ???? 30 ????? ??? ????.'
+      },
       socials: {}
     };
     const audioCfg = data.settings && data.settings.audio || {
@@ -184,8 +195,14 @@
       if (Object.keys(err).length) return;
       setSending(true);
       setTimeout(() => {
+        const serviceOptions = NV.defaultServiceOptions();
+        const countryOptions = NV.defaultCountries();
+        const serviceLabel = (serviceOptions.find(o => o.value === form.service)?.label || {})[lang] || form.service;
+        const countryLabel = (countryOptions.find(o => o.value === form.country)?.label || {})[lang] || form.country;
         const lead = {
           ...form,
+          serviceLabel,
+          countryLabel,
           id: 'lead-' + Date.now(),
           createdAt: new Date().toISOString()
         };
@@ -198,6 +215,8 @@
         setForm({
           name: '',
           email: '',
+          service: '',
+          country: 'DZ',
           budget: '',
           details: ''
         });
@@ -215,9 +234,14 @@
         document.body.style.overflow = '';
       };
     }, [lightbox]);
+    const serviceOptions = NV.defaultServiceOptions();
+    const countryOptions = NV.defaultCountries();
+    const waNumber = String(contact.whatsapp || contact.phone || '').replace(/[^0-9]/g, '');
+    const waMsg = encodeURIComponent(`Hi NOVARISE-DZ, my name is ${form.name || '?'}. Service: ${(serviceOptions.find(o => o.value === form.service)?.label || {})[lang] || form.service || '?'}. Country: ${(countryOptions.find(o => o.value === form.country)?.label || {})[lang] || form.country || '?'}. I would like to book a free 15-minute consultation.`);
+    const waHref = waNumber ? `https://wa.me/${waNumber}?text=${waMsg}` : contact.whatsapp || '#';
+    const callHref = `tel:${String(contact.phone || '').replace(/[^+0-9]/g, '')}`;
     const bookCall = () => {
-      const subject = encodeURIComponent('Novarise - 15-Min Free Consultation');
-      window.location.href = 'mailto:' + (contact.email || 'hello@novarise.studio') + '?subject=' + subject;
+      window.location.href = waHref;
     };
     const submitReview = e => {
       if (e) e.preventDefault();
@@ -278,7 +302,7 @@
       }, 450);
     };
     return /*#__PURE__*/React.createElement("div", {
-      className: "nv-site min-h-screen relative"
+      className: "nv-site min-h-screen max-w-full relative overflow-x-clip"
     }, /*#__PURE__*/React.createElement(FixedBackdrop, null), /*#__PURE__*/React.createElement("div", {
       className: "scroll-progress",
       style: {
@@ -291,15 +315,11 @@
       className: "container flex items-center justify-between gap-4 h-full"
     }, /*#__PURE__*/React.createElement("a", {
       href: "#home",
-      className: "brand shrink-0",
-      "aria-label": "Novarise home"
-    }, /*#__PURE__*/React.createElement(BrandMark, {
-      size: 38
-    }), /*#__PURE__*/React.createElement("span", {
+      className: "brand gap-2.5 shrink-0",
+      "aria-label": "NOVARISE DZ home"
+    }, /*#__PURE__*/React.createElement(BrandMark, null), /*#__PURE__*/React.createElement("span", {
       className: "brand-text"
-    }, "NOVARISE", /*#__PURE__*/React.createElement("span", {
-      className: "brand-dot"
-    }, "."))), /*#__PURE__*/React.createElement("nav", {
+    }, "NOVARISE DZ")), /*#__PURE__*/React.createElement("nav", {
       className: "desktop-nav",
       "aria-label": "Primary"
     }, nav.map(([href, label]) => /*#__PURE__*/React.createElement("a", {
@@ -415,13 +435,7 @@
       "aria-label": "5 out of 5"
     }, "\u2605\u2605\u2605\u2605\u2605"), /*#__PURE__*/React.createElement("strong", null, t.hero.trustRating), /*#__PURE__*/React.createElement("span", {
       className: "trust-sep"
-    }, "|"), /*#__PURE__*/React.createElement("span", null, t.hero.trustStartups), /*#__PURE__*/React.createElement("span", {
-      className: "trust-sep"
-    }, "|"), /*#__PURE__*/React.createElement("span", {
-      className: "status-inline"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "status-dot"
-    }), t.hero.trustAvailable)))), /*#__PURE__*/React.createElement(motion.a, {
+    }, "|"), /*#__PURE__*/React.createElement("span", null, t.hero.trustStartups)))), /*#__PURE__*/React.createElement(motion.a, {
       href: "#services",
       className: "hero-scroll",
       "aria-label": t.hero.scroll,
@@ -485,7 +499,7 @@
       className: "metric-label"
     }, m.label)))))), /*#__PURE__*/React.createElement("section", {
       id: "services",
-      className: "section"
+      className: "section pb-28"
     }, /*#__PURE__*/React.createElement("div", {
       className: "container"
     }, /*#__PURE__*/React.createElement(Reveal, {
@@ -502,13 +516,13 @@
     })), /*#__PURE__*/React.createElement("p", {
       className: "section-desc"
     }, t.services.desc)), /*#__PURE__*/React.createElement("div", {
-      className: "services-grid services-grid--six"
+      className: "services-grid services-grid--six gap-4"
     }, services.map((s, i) => /*#__PURE__*/React.createElement(Reveal, {
       key: s.id,
       delay: i * 0.07,
       className: "h-full"
     }, /*#__PURE__*/React.createElement("article", {
-      className: "service-card h-full"
+      className: "service-card h-full bg-[#0B0E1A]/85 backdrop-blur-md"
     }, /*#__PURE__*/React.createElement("span", {
       className: "service-num"
     }, "0", i + 1), /*#__PURE__*/React.createElement("div", {
@@ -516,7 +530,9 @@
     }, /*#__PURE__*/React.createElement(Icon, {
       name: s.icon || 'Code2',
       size: 26
-    })), /*#__PURE__*/React.createElement("h3", null, L(s.title)), /*#__PURE__*/React.createElement("p", null, L(s.description)), (s.tags || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+    })), /*#__PURE__*/React.createElement("h3", null, L(s.title)), /*#__PURE__*/React.createElement("p", {
+      className: "line-clamp-2"
+    }, L(s.description)), (s.tags || []).length > 0 && /*#__PURE__*/React.createElement("div", {
       className: "tag-row"
     }, s.tags.map((tag, j) => /*#__PURE__*/React.createElement("span", {
       key: j
@@ -569,7 +585,59 @@
       name: "ArrowRight",
       size: 16,
       className: "flip-rtl"
-    }))))))), /*#__PURE__*/React.createElement(Reveal, {
+    }))))), /*#__PURE__*/React.createElement("div", {
+      className: "b2b-aside"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "b2b-preview",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "b2b-preview-head"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "b2b-preview-title"
+    }, t.services.b2bPreview), /*#__PURE__*/React.createElement("span", {
+      className: "b2b-preview-live"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "status-dot"
+    }), "LIVE")), /*#__PURE__*/React.createElement("div", {
+      className: "b2b-kpis"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "b2b-kpi-row"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "b2b-kpi-bar b2b-kpi-bar--purple",
+      style: {
+        width: '82%'
+      }
+    }), /*#__PURE__*/React.createElement("strong", null, "+38%")), /*#__PURE__*/React.createElement("div", {
+      className: "b2b-kpi-row"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "b2b-kpi-bar b2b-kpi-bar--cyan",
+      style: {
+        width: '94%'
+      }
+    }), /*#__PURE__*/React.createElement("strong", null, "99.4%")), /*#__PURE__*/React.createElement("div", {
+      className: "b2b-kpi-row"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "b2b-kpi-bar b2b-kpi-bar--amber",
+      style: {
+        width: '68%'
+      }
+    }), /*#__PURE__*/React.createElement("strong", null, "4.2x")))), /*#__PURE__*/React.createElement("div", {
+      className: "b2b-actions"
+    }, /*#__PURE__*/React.createElement("a", {
+      href: "#contact",
+      className: "btn btn--glow btn--sm"
+    }, t.services.b2bDemo, " ", /*#__PURE__*/React.createElement(Icon, {
+      name: "ArrowUpRight",
+      size: 15,
+      className: "flip-rtl"
+    })), /*#__PURE__*/React.createElement("a", {
+      href: "#contact",
+      className: "learn-link"
+    }, t.services.learn, " ", /*#__PURE__*/React.createElement(Icon, {
+      name: "ArrowRight",
+      size: 16,
+      className: "flip-rtl"
+    })))))), /*#__PURE__*/React.createElement(Reveal, {
       className: "pricing-note"
     }, /*#__PURE__*/React.createElement("span", {
       className: "pricing-note-icon"
@@ -578,7 +646,7 @@
       size: 18
     })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, t.pricing.label), /*#__PURE__*/React.createElement("p", null, L(pricingNote)))))), /*#__PURE__*/React.createElement("section", {
       id: "work",
-      className: "section"
+      className: "section pb-28"
     }, /*#__PURE__*/React.createElement("div", {
       className: "container"
     }, /*#__PURE__*/React.createElement(Reveal, {
@@ -725,7 +793,7 @@
       })))));
     }))))), /*#__PURE__*/React.createElement("section", {
       id: "reviews",
-      className: "section"
+      className: "section pb-28"
     }, /*#__PURE__*/React.createElement("div", {
       className: "container"
     }, /*#__PURE__*/React.createElement(Reveal, {
@@ -921,7 +989,7 @@
       size: 16
     })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", null, t.reviews.success)))))))), /*#__PURE__*/React.createElement("section", {
       id: "contact",
-      className: "section section--contact"
+      className: "section section--contact pb-28"
     }, /*#__PURE__*/React.createElement("div", {
       className: "container"
     }, /*#__PURE__*/React.createElement(Reveal, {
@@ -942,7 +1010,7 @@
     }, t.contact.desc), /*#__PURE__*/React.createElement("div", {
       className: "contact-details"
     }, /*#__PURE__*/React.createElement("a", {
-      href: `mailto:${contact.email || 'hello@novarise.studio'}`,
+      href: `mailto:${contact.email || 'charafemed13@gmail.com'}`,
       className: "contact-detail"
     }, /*#__PURE__*/React.createElement("span", {
       className: "contact-detail-icon"
@@ -951,28 +1019,43 @@
       size: 18
     })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, t.contact.emailUs), /*#__PURE__*/React.createElement("strong", {
       dir: "ltr"
-    }, contact.email || 'hello@novarise.studio'))), contact.phone && /*#__PURE__*/React.createElement("a", {
-      href: contact.whatsapp || `tel:${String(contact.phone).replace(/\s+/g, '')}`,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      className: "contact-detail"
+    }, contact.email || 'charafemed13@gmail.com'))), contact.phone && /*#__PURE__*/React.createElement("div", {
+      className: "contact-detail contact-detail--actions"
     }, /*#__PURE__*/React.createElement("span", {
       className: "contact-detail-icon contact-detail-icon--cyan"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "Phone",
       size: 18
-    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, t.contact.phoneLabel), /*#__PURE__*/React.createElement("strong", {
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "contact-detail-body"
+    }, /*#__PURE__*/React.createElement("small", null, t.contact.phoneLabel), /*#__PURE__*/React.createElement("strong", {
       dir: "ltr"
-    }, contact.phone))), /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "contact-detail w-full text-start",
-      onClick: bookCall
+    }, contact.phone), /*#__PURE__*/React.createElement("div", {
+      className: "contact-choice"
+    }, /*#__PURE__*/React.createElement("a", {
+      href: waHref,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      className: "btn btn--sm btn--primary contact-choice-btn"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "MessageCircle",
+      size: 15
+    }), t.contact.whatsappBtn || 'WhatsApp'), /*#__PURE__*/React.createElement("a", {
+      href: callHref,
+      className: "btn btn--sm btn--glass contact-choice-btn"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Phone",
+      size: 15
+    }), t.contact.callBtn || 'Call')))), /*#__PURE__*/React.createElement("div", {
+      className: "contact-detail"
     }, /*#__PURE__*/React.createElement("span", {
       className: "contact-detail-icon contact-detail-icon--cyan"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "CalendarClock",
       size: 18
-    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, t.contact.book), /*#__PURE__*/React.createElement("strong", null, t.contact.fifteenMin || '15 min'))), L(contact.location) && /*#__PURE__*/React.createElement("div", {
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "contact-detail-body"
+    }, /*#__PURE__*/React.createElement("small", null, t.contact.book), /*#__PURE__*/React.createElement("strong", null, t.contact.fifteenMin || '15 min'))), L(contact.location) && /*#__PURE__*/React.createElement("div", {
       className: "contact-detail"
     }, /*#__PURE__*/React.createElement("span", {
       className: "contact-detail-icon contact-detail-icon--purple"
@@ -1022,6 +1105,40 @@
     }), errors.email && /*#__PURE__*/React.createElement("span", {
       className: "field-error"
     }, errors.email))), /*#__PURE__*/React.createElement("div", {
+      className: "form-row"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "field"
+    }, /*#__PURE__*/React.createElement("label", {
+      htmlFor: "nv-service"
+    }, t.contact.service || 'Service Needed'), /*#__PURE__*/React.createElement("select", {
+      id: "nv-service",
+      value: form.service,
+      onChange: e => setForm({
+        ...form,
+        service: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: ""
+    }, t.contact.servicePh || 'Select a service'), serviceOptions.map(o => /*#__PURE__*/React.createElement("option", {
+      key: o.value,
+      value: o.value
+    }, (o.label || {})[lang] || o.value)))), /*#__PURE__*/React.createElement("div", {
+      className: "field"
+    }, /*#__PURE__*/React.createElement("label", {
+      htmlFor: "nv-country"
+    }, t.contact.country || 'Country'), /*#__PURE__*/React.createElement("select", {
+      id: "nv-country",
+      value: form.country,
+      onChange: e => setForm({
+        ...form,
+        country: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: ""
+    }, t.contact.countryPh || 'Select your country'), countryOptions.map(o => /*#__PURE__*/React.createElement("option", {
+      key: o.value,
+      value: o.value
+    }, (o.label || {})[lang] || o.value))))), /*#__PURE__*/React.createElement("div", {
       className: `field ${errors.budget ? 'has-error' : ''}`
     }, /*#__PURE__*/React.createElement("label", {
       htmlFor: "nv-budget"
@@ -1074,14 +1191,23 @@
       name: "ArrowRight",
       size: 18,
       className: "flip-rtl"
-    })), /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "btn btn--glass btn--full",
-      onClick: bookCall
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "contact-cta-row"
+    }, /*#__PURE__*/React.createElement("a", {
+      href: waHref,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      className: "btn btn--primary btn--full"
     }, /*#__PURE__*/React.createElement(Icon, {
-      name: "CalendarClock",
+      name: "MessageCircle",
       size: 17
-    }), /*#__PURE__*/React.createElement("span", null, t.contact.book)), /*#__PURE__*/React.createElement(AnimatePresence, null, sent && /*#__PURE__*/React.createElement(motion.div, {
+    }), /*#__PURE__*/React.createElement("span", null, t.contact.whatsappBtn || 'WhatsApp')), /*#__PURE__*/React.createElement("a", {
+      href: callHref,
+      className: "btn btn--glass btn--full"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "Phone",
+      size: 17
+    }), /*#__PURE__*/React.createElement("span", null, t.contact.callBtn || 'Call'))), /*#__PURE__*/React.createElement(AnimatePresence, null, sent && /*#__PURE__*/React.createElement(motion.div, {
       className: "form-success",
       initial: {
         opacity: 0,
@@ -1108,14 +1234,10 @@
       className: "footer-brand"
     }, /*#__PURE__*/React.createElement("a", {
       href: "#home",
-      className: "brand"
-    }, /*#__PURE__*/React.createElement(BrandMark, {
-      size: 36
-    }), /*#__PURE__*/React.createElement("span", {
+      className: "brand gap-2.5"
+    }, /*#__PURE__*/React.createElement(BrandMark, null), /*#__PURE__*/React.createElement("span", {
       className: "brand-text"
-    }, "NOVARISE", /*#__PURE__*/React.createElement("span", {
-      className: "brand-dot"
-    }, "."))), /*#__PURE__*/React.createElement("p", null, t.footer.tagline), /*#__PURE__*/React.createElement("div", {
+    }, "NOVARISE DZ")), /*#__PURE__*/React.createElement("p", null, t.footer.tagline), /*#__PURE__*/React.createElement("div", {
       className: "footer-tech"
     }, /*#__PURE__*/React.createElement("span", null, "Next.js"), /*#__PURE__*/React.createElement("span", null, "React"), /*#__PURE__*/React.createElement("span", null, "TypeScript"), /*#__PURE__*/React.createElement("span", null, "Tailwind"), /*#__PURE__*/React.createElement("span", null, "Framer Motion"))), /*#__PURE__*/React.createElement("div", {
       className: "footer-col"
@@ -1130,9 +1252,9 @@
     }, L(s.title)))), /*#__PURE__*/React.createElement("div", {
       className: "footer-col"
     }, /*#__PURE__*/React.createElement("h4", null, t.footer.connect), /*#__PURE__*/React.createElement("a", {
-      href: `mailto:${contact.email || 'hello@novarise.studio'}`,
+      href: `mailto:${contact.email || 'charafemed13@gmail.com'}`,
       dir: "ltr"
-    }, contact.email || 'hello@novarise.studio'), contact.phone && /*#__PURE__*/React.createElement("a", {
+    }, contact.email || 'charafemed13@gmail.com'), contact.phone && /*#__PURE__*/React.createElement("a", {
       href: contact.whatsapp || `tel:${String(contact.phone).replace(/\s+/g, '')}`,
       dir: "ltr"
     }, contact.phone), /*#__PURE__*/React.createElement("div", {
@@ -1178,11 +1300,7 @@
       size: 12
     })))), /*#__PURE__*/React.createElement("div", {
       className: "container footer-bottom"
-    }, /*#__PURE__*/React.createElement("p", null, t.footer.made, " ", t.footer.copyright), /*#__PURE__*/React.createElement("p", {
-      className: "footer-status"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "status-dot"
-    }), t.footer.status), /*#__PURE__*/React.createElement("a", {
+    }, /*#__PURE__*/React.createElement("p", null, t.footer.made, " ", t.footer.copyright), /*#__PURE__*/React.createElement("a", {
       href: NV.BASE + 'admin/',
       className: "footer-admin"
     }, /*#__PURE__*/React.createElement(Icon, {

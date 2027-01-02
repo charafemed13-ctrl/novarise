@@ -1,4 +1,4 @@
-/* NOVARISE — public multilingual dynamic portfolio (JSX source) */
+/* NOVARISE-DZ — public multilingual dynamic portfolio (JSX source) */
 (function () {
   'use strict';
   const { useState, useEffect, useMemo, useRef } = React;
@@ -16,7 +16,7 @@
     const [perView, setPerView] = useState(3);
     const [scrolled, setScrolled] = useState(false);
     const [progress, setProgress] = useState(0);
-    const [form, setForm] = useState({ name: '', email: '', budget: '', details: '' });
+    const [form, setForm] = useState({ name: '', email: '', service: '', country: 'DZ', budget: '', details: '' });
     const [errors, setErrors] = useState({});
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
@@ -40,7 +40,7 @@
 
     useEffect(() => { applyDocumentLang(lang); localStorage.setItem('novarise-lang', lang); }, [lang]);
     useEffect(() => { const el = audioRef.current; if (!el) return; const onEnded = () => setAudioPlaying(false); const onPause = () => { if (el.ended) setAudioPlaying(false); }; el.addEventListener('ended', onEnded); el.addEventListener('pause', onPause); return () => { el.removeEventListener('ended', onEnded); el.removeEventListener('pause', onPause); }; }, []);
-    useEffect(() => { document.title = 'NOVARISE — Rise Beyond Code | ' + t.hero.badge; }, [t]);
+    useEffect(() => { document.title = 'NOVARISE-DZ — Rise Beyond Code | ' + t.hero.badge; }, [t]);
 
     useEffect(() => {
       const onScroll = () => {
@@ -67,7 +67,7 @@
       return filter === 'all' ? list : list.filter(p => p.category === filter);
     }, [data.projects, filter]);
     const reviews = useMemo(() => (data.testimonials || []).filter(r => (r.status || 'approved') === 'approved').sort((a,b)=> Number(!!b.featured) - Number(!!a.featured)), [data.testimonials]);
-    const contact = (data.settings && data.settings.contact) || { email: 'hello@novarise.studio', phone: '', location: {}, responseTime: {}, socials: {} };
+    const contact = (data.settings && data.settings.contact) || { email: 'charafemed13@gmail.com', phone: '+213 6 65 63 82 90', whatsapp: 'https://wa.me/213665638290', location: {en:'Based in Algeria',fr:'Bas? en Alg?rie',ar:'????? ?? ???????'}, responseTime: {en:'We reply within 30 minutes max.',fr:'R?ponse en 30 minutes maximum (une demi-heure).',ar:'??? ???? 30 ????? ??? ????.'}, socials: {} };
     const audioCfg = (data.settings && data.settings.audio) || { url: 'assets/audio/track.mp3', enabled: true };
     const pricingNote = (data.settings && data.settings.pricingNote) || NV.defaultPricingNote();
     const audioSrc = useMemo(() => {
@@ -125,11 +125,15 @@
       if (Object.keys(err).length) return;
       setSending(true);
       setTimeout(() => {
-        const lead = { ...form, id: 'lead-' + Date.now(), createdAt: new Date().toISOString() };
+        const serviceOptions = NV.defaultServiceOptions();
+        const countryOptions = NV.defaultCountries();
+        const serviceLabel = (serviceOptions.find(o => o.value === form.service)?.label || {})[lang] || form.service;
+        const countryLabel = (countryOptions.find(o => o.value === form.country)?.label || {})[lang] || form.country;
+        const lead = { ...form, serviceLabel, countryLabel, id: 'lead-' + Date.now(), createdAt: new Date().toISOString() };
         setData({ ...data, leads: [lead, ...(data.leads || [])] });
         setSending(false);
         setSent(true);
-        setForm({ name: '', email: '', budget: '', details: '' });
+        setForm({ name: '', email: '', service: '', country: 'DZ', budget: '', details: '' });
       }, 550);
     };
 
@@ -141,10 +145,13 @@
       return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
     }, [lightbox]);
 
-    const bookCall = () => {
-      const subject = encodeURIComponent('Novarise - 15-Min Free Consultation');
-      window.location.href = 'mailto:' + (contact.email || 'hello@novarise.studio') + '?subject=' + subject;
-    };
+        const serviceOptions = NV.defaultServiceOptions();
+    const countryOptions = NV.defaultCountries();
+    const waNumber = String((contact.whatsapp || contact.phone || '')).replace(/[^0-9]/g, '');
+    const waMsg = encodeURIComponent(`Hi NOVARISE-DZ, my name is ${form.name || '?'}. Service: ${(serviceOptions.find(o=>o.value===form.service)?.label||{})[lang] || form.service || '?'}. Country: ${(countryOptions.find(o=>o.value===form.country)?.label||{})[lang] || form.country || '?'}. I would like to book a free 15-minute consultation.`);
+    const waHref = waNumber ? `https://wa.me/${waNumber}?text=${waMsg}` : (contact.whatsapp || '#');
+    const callHref = `tel:${String(contact.phone || '').replace(/[^+0-9]/g, '')}`;
+    const bookCall = () => { window.location.href = waHref; };
 
     const submitReview = e => {
       if (e) e.preventDefault();
@@ -182,16 +189,16 @@
     };
 
     return (
-      <div className="nv-site min-h-screen relative">
+      <div className="nv-site min-h-screen max-w-full relative overflow-x-clip">
         <FixedBackdrop />
         <div className="scroll-progress" style={{ width: progress + '%' }} aria-hidden="true" />
 
         {/* ============ STICKY HEADER ============ */}
         <header className={`nv-header ${scrolled ? 'is-scrolled' : ''}`}>
           <div className="container flex items-center justify-between gap-4 h-full">
-            <a href="#home" className="brand shrink-0" aria-label="Novarise home">
-              <BrandMark size={38} />
-              <span className="brand-text">NOVARISE<span className="brand-dot">.</span></span>
+            <a href="#home" className="brand gap-2.5 shrink-0" aria-label="NOVARISE DZ home">
+              <BrandMark />
+              <span className="brand-text">NOVARISE DZ</span>
             </a>
 
             <nav className="desktop-nav" aria-label="Primary">
@@ -258,8 +265,6 @@
                   <strong>{t.hero.trustRating}</strong>
                   <span className="trust-sep">|</span>
                   <span>{t.hero.trustStartups}</span>
-                  <span className="trust-sep">|</span>
-                  <span className="status-inline"><span className="status-dot" />{t.hero.trustAvailable}</span>
                 </div>
               </motion.div>
             </div>
@@ -291,23 +296,23 @@
           </section>
 
           {/* ============ SERVICES (DYNAMIC) ============ */}
-          <section id="services" className="section">
+          <section id="services" className="section pb-28">
             <div className="container">
               <Reveal className="section-head">
                 <span className="eyebrow"><span className="eyebrow-line" />{t.services.eyebrow}</span>
                 <h2 className="section-title"><GradientHeading before={t.services.title} accent={t.services.accent} /></h2>
                 <p className="section-desc">{t.services.desc}</p>
               </Reveal>
-              <div className="services-grid services-grid--six">
+              <div className="services-grid services-grid--six gap-4">
                 {services.map((s, i) => (
                   <Reveal key={s.id} delay={i * 0.07} className="h-full">
-                    <article className="service-card h-full">
+                    <article className="service-card h-full bg-[#0B0E1A]/85 backdrop-blur-md">
                       <span className="service-num">0{i + 1}</span>
                       <div className={`service-icon service-icon--${['purple', 'cyan', 'amber', 'green', 'purple', 'cyan'][i % 6]}`}>
                         <Icon name={s.icon || 'Code2'} size={26} />
                       </div>
                       <h3>{L(s.title)}</h3>
-                      <p>{L(s.description)}</p>
+                      <p className="line-clamp-2">{L(s.description)}</p>
                       {(s.tags || []).length > 0 && (
                         <div className="tag-row">{s.tags.map((tag, j) => <span key={j}>{tag}</span>)}</div>
                       )}
@@ -343,6 +348,23 @@
                         </article>
                       </Reveal>
                     ))}
+                    <div className="b2b-aside">
+                      <div className="b2b-preview" aria-hidden="true">
+                        <div className="b2b-preview-head">
+                          <span className="b2b-preview-title">{t.services.b2bPreview}</span>
+                          <span className="b2b-preview-live"><span className="status-dot" />LIVE</span>
+                        </div>
+                        <div className="b2b-kpis">
+                          <div className="b2b-kpi-row"><span className="b2b-kpi-bar b2b-kpi-bar--purple" style={{ width: '82%' }} /><strong>+38%</strong></div>
+                          <div className="b2b-kpi-row"><span className="b2b-kpi-bar b2b-kpi-bar--cyan" style={{ width: '94%' }} /><strong>99.4%</strong></div>
+                          <div className="b2b-kpi-row"><span className="b2b-kpi-bar b2b-kpi-bar--amber" style={{ width: '68%' }} /><strong>4.2x</strong></div>
+                        </div>
+                      </div>
+                      <div className="b2b-actions">
+                        <a href="#contact" className="btn btn--glow btn--sm">{t.services.b2bDemo} <Icon name="ArrowUpRight" size={15} className="flip-rtl" /></a>
+                        <a href="#contact" className="learn-link">{t.services.learn} <Icon name="ArrowRight" size={16} className="flip-rtl" /></a>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -358,7 +380,7 @@
           </section>
 
           {/* ============ PORTFOLIO (DYNAMIC + FILTER) ============ */}
-          <section id="work" className="section">
+          <section id="work" className="section pb-28">
             <div className="container">
               <Reveal className="section-head section-head--split">
                 <div>
@@ -446,7 +468,7 @@
           </section>
 
           {/* ============ REVIEWS (DYNAMIC) ============ */}
-          <section id="reviews" className="section">
+          <section id="reviews" className="section pb-28">
             <div className="container">
               <Reveal className="section-head section-head--split">
                 <div>
@@ -564,7 +586,7 @@
           </section>
 
           {/* ============ CONTACT & ESTIMATOR ============ */}
-          <section id="contact" className="section section--contact">
+          <section id="contact" className="section section--contact pb-28">
             <div className="container">
               <Reveal className="contact-card">
                 <div className="contact-info">
@@ -573,20 +595,30 @@
                   <p className="section-desc">{t.contact.desc}</p>
 
                   <div className="contact-details">
-                    <a href={`mailto:${contact.email || 'hello@novarise.studio'}`} className="contact-detail">
+                    <a href={`mailto:${contact.email || 'charafemed13@gmail.com'}`} className="contact-detail">
                       <span className="contact-detail-icon"><Icon name="Mail" size={18} /></span>
-                      <div><small>{t.contact.emailUs}</small><strong dir="ltr">{contact.email || 'hello@novarise.studio'}</strong></div>
+                      <div><small>{t.contact.emailUs}</small><strong dir="ltr">{contact.email || 'charafemed13@gmail.com'}</strong></div>
                     </a>
                     {contact.phone && (
-                      <a href={contact.whatsapp || `tel:${String(contact.phone).replace(/\s+/g, '')}`} target="_blank" rel="noopener noreferrer" className="contact-detail">
+                      <div className="contact-detail contact-detail--actions">
                         <span className="contact-detail-icon contact-detail-icon--cyan"><Icon name="Phone" size={18} /></span>
-                        <div><small>{t.contact.phoneLabel}</small><strong dir="ltr">{contact.phone}</strong></div>
-                      </a>
+                        <div className="contact-detail-body">
+                          <small>{t.contact.phoneLabel}</small>
+                          <strong dir="ltr">{contact.phone}</strong>
+                          <div className="contact-choice">
+                            <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn--sm btn--primary contact-choice-btn"><Icon name="MessageCircle" size={15} />{t.contact.whatsappBtn || 'WhatsApp'}</a>
+                            <a href={callHref} className="btn btn--sm btn--glass contact-choice-btn"><Icon name="Phone" size={15} />{t.contact.callBtn || 'Call'}</a>
+                          </div>
+                        </div>
+                      </div>
                     )}
-                    <button type="button" className="contact-detail w-full text-start" onClick={bookCall}>
+                    <div className="contact-detail">
                       <span className="contact-detail-icon contact-detail-icon--cyan"><Icon name="CalendarClock" size={18} /></span>
-                      <div><small>{t.contact.book}</small><strong>{t.contact.fifteenMin || '15 min'}</strong></div>
-                    </button>
+                      <div className="contact-detail-body">
+                        <small>{t.contact.book}</small>
+                        <strong>{t.contact.fifteenMin || '15 min'}</strong>
+                      </div>
+                    </div>
                     {L(contact.location) && (
                       <div className="contact-detail">
                         <span className="contact-detail-icon contact-detail-icon--purple"><Icon name="MapPin" size={18} /></span>
@@ -615,6 +647,22 @@
                       {errors.email && <span className="field-error">{errors.email}</span>}
                     </div>
                   </div>
+                  <div className="form-row">
+                    <div className="field">
+                      <label htmlFor="nv-service">{t.contact.service || 'Service Needed'}</label>
+                      <select id="nv-service" value={form.service} onChange={e => setForm({ ...form, service: e.target.value })}>
+                        <option value="">{t.contact.servicePh || 'Select a service'}</option>
+                        {serviceOptions.map(o => <option key={o.value} value={o.value}>{(o.label||{})[lang] || o.value}</option>)}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="nv-country">{t.contact.country || 'Country'}</label>
+                      <select id="nv-country" value={form.country} onChange={e => setForm({ ...form, country: e.target.value })}>
+                        <option value="">{t.contact.countryPh || 'Select your country'}</option>
+                        {countryOptions.map(o => <option key={o.value} value={o.value}>{(o.label||{})[lang] || o.value}</option>)}
+                      </select>
+                    </div>
+                  </div>
                   <div className={`field ${errors.budget ? 'has-error' : ''}`}>
                     <label htmlFor="nv-budget">{t.contact.budget}</label>
                     <select id="nv-budget" value={form.budget} onChange={e => setForm({ ...form, budget: e.target.value })}>
@@ -638,10 +686,16 @@
                     <span>{sending ? t.contact.sending : t.contact.submit}</span>
                     <Icon name="ArrowRight" size={18} className="flip-rtl" />
                   </button>
-                  <button type="button" className="btn btn--glass btn--full" onClick={bookCall}>
-                    <Icon name="CalendarClock" size={17} />
-                    <span>{t.contact.book}</span>
-                  </button>
+                  <div className="contact-cta-row">
+                    <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--full">
+                      <Icon name="MessageCircle" size={17} />
+                      <span>{t.contact.whatsappBtn || 'WhatsApp'}</span>
+                    </a>
+                    <a href={callHref} className="btn btn--glass btn--full">
+                      <Icon name="Phone" size={17} />
+                      <span>{t.contact.callBtn || 'Call'}</span>
+                    </a>
+                  </div>
                   <AnimatePresence>
                     {sent && (
                       <motion.div className="form-success" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status">
@@ -660,7 +714,7 @@
         <footer className="site-footer">
           <div className="container footer-top">
             <div className="footer-brand">
-              <a href="#home" className="brand"><BrandMark size={36} /><span className="brand-text">NOVARISE<span className="brand-dot">.</span></span></a>
+              <a href="#home" className="brand gap-2.5"><BrandMark /><span className="brand-text">NOVARISE DZ</span></a>
               <p>{t.footer.tagline}</p>
               <div className="footer-tech">
                 <span>Next.js</span><span>React</span><span>TypeScript</span><span>Tailwind</span><span>Framer Motion</span>
@@ -676,7 +730,7 @@
             </div>
             <div className="footer-col">
               <h4>{t.footer.connect}</h4>
-              <a href={`mailto:${contact.email || 'hello@novarise.studio'}`} dir="ltr">{contact.email || 'hello@novarise.studio'}</a>
+              <a href={`mailto:${contact.email || 'charafemed13@gmail.com'}`} dir="ltr">{contact.email || 'charafemed13@gmail.com'}</a>
               {contact.phone && <a href={contact.whatsapp || `tel:${String(contact.phone).replace(/\s+/g, '')}`} dir="ltr">{contact.phone}</a>}
               <div className="socials">
                 {contact.socials?.github && <a href={contact.socials.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icon name="Github" size={17} /></a>}
@@ -689,7 +743,6 @@
           </div>
           <div className="container footer-bottom">
             <p>{t.footer.made} {t.footer.copyright}</p>
-            <p className="footer-status"><span className="status-dot" />{t.footer.status}</p>
             <a href={NV.BASE + 'admin/'} className="footer-admin"><Icon name="Lock" size={13} /> {t.nav.admin}</a>
           </div>
         </footer>

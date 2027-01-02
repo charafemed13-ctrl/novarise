@@ -6,7 +6,19 @@
   'use strict';
 
   const STORAGE_KEY = 'novarise_cms_v2';
-  const DEFAULT_PASSWORD = 'Novarise2026!';
+  // Stored as a salted digest only — the admin password is never exposed in the page or source.
+  function passHash(str) {
+    const s = 'NOVARISE-DZ|' + (str || '');
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 + c + i, 0x85ebca6b) >>> 0;
+    }
+    return 'h:' + h1.toString(36) + '-' + h2.toString(36);
+  }
+  const DEFAULT_PASSWORD_HASH = 'h:18s8jiq-1khw6gs';
+  const DEFAULT_PASSWORD = DEFAULT_PASSWORD_HASH;
   const BASE = window.NOVARISE_BASE || '';
 
   const asset = path => BASE + 'assets/' + path;
@@ -16,11 +28,11 @@
       code: 'en', label: 'EN', name: 'English',
       nav: { home: 'Home', services: 'Services', work: 'Portfolio', reviews: 'Reviews', contact: 'Contact', cta: "Let's Talk", admin: 'Admin', status: 'Available for New Projects', play: 'Play music', pause: 'Pause music', mute: 'Mute', unmute: 'Unmute', volume: 'Volume' },
       hero: {
-        badge: 'NEXT-GEN WEB DEVELOPMENT & DESIGN',
-        before: "We Don't Just Build Websites. We Help Your Vision",
+        badge: 'BRANDING · DESIGN · MOTION · WEB · B2B',
+        before: 'Design, Motion, and Web — Built to Make Your Brand ',
         accent: 'Rise.',
         after: '',
-        sub: 'High-performance web development, modern UI/UX design, and scalable custom software engineered to turn visitors into clients.',
+        sub: 'Brand identity, design, motion, web & e-commerce — built to turn attention into clients.',
         primary: 'Launch Your Project',
         secondary: 'Explore Our Work',
         trustRating: '5.0 Rating',
@@ -44,7 +56,9 @@
         b2bEyebrow: 'B2B / SYSTEMS',
         b2bTitle: 'Operational Intelligence for',
         b2bAccent: 'Growing Teams.',
-        b2bDesc: 'A dedicated business-systems track, separate from our creative studio services.'
+        b2bDesc: 'A dedicated business-systems track, separate from our creative studio services.',
+        b2bDemo: 'Request Demo',
+        b2bPreview: 'Live KPI snapshot'
       },
       work: {
         eyebrow: 'SELECTED PORTFOLIO',
@@ -67,7 +81,7 @@
         empty: 'No client reviews yet.',
         add: 'Add Your Review',
         formTitle: 'Share your experience',
-        formDesc: 'Your review helps others trust Novarise. It will appear after moderation.',
+        formDesc: 'Your review helps others trust NOVARISE-DZ. It will appear after moderation.',
         name: 'Your Name',
         role: 'Role / Company',
         rating: 'Your Rating',
@@ -84,11 +98,15 @@
         eyebrow: 'START A CONVERSATION',
         title: 'Have a Project in Mind?',
         accent: "Let's Build Something Extraordinary.",
-        desc: 'Tell us what you are envisioning. We reply within 12 hours with a clear plan and transparent estimate.',
+        desc: 'Tell us what you are envisioning ? we reply within 30 minutes max with a clear plan and transparent estimate.',
         name: 'Your Name',
         namePh: 'Alex Morgan',
         email: 'Email Address',
         emailPh: 'alex@company.com',
+        service: 'Service Needed',
+        servicePh: 'Select a service',
+        country: 'Country',
+        countryPh: 'Select your country',
         budget: 'Budget Range',
         budgetPh: 'Select an estimated budget',
         budgets: ['Under $2,000', '$2,000 – $5,000', '$5,000 – $15,000', '$15,000+', 'Flexible / To discuss'],
@@ -96,15 +114,18 @@
         detailsPh: 'What are you building? Share your goals, timeline, and references...',
         submit: 'Send Project Brief',
         sending: 'Sending Brief…',
-        book: 'Book a Free 15-Min Consultation',
-        reply: 'We reply within 12 hours, guaranteed.',
+        book: 'Free 15-minute discovery call',
+        reply: 'We reply within 30 minutes max.',
         emailUs: 'Email us directly',
         phoneLabel: 'Call / WhatsApp',
         locationLabel: 'Location',
         replyLabel: 'Response Time',
-        fifteenMin: '15 min',
-        successTitle: 'Brief received — we are on it.',
-        successBody: 'Thanks for reaching out. A Novarise strategist will reply within 12 hours.',
+                fifteenMin: '15 min',
+        callBtn: 'Call',
+        whatsappBtn: 'WhatsApp',
+        callOrWhatsapp: 'How would you like to reach us?',
+        successTitle: 'Brief received ? we are on it.',
+        successBody: 'Thanks for reaching out. A NOVARISE-DZ strategist will reply within 30 minutes max.',
         errors: { name: 'Please enter your name.', email: 'Please enter a valid email address.', budget: 'Please select a budget range.', details: 'Please share a few details (10+ characters).' }
       },
       footer: {
@@ -114,18 +135,18 @@
         connect: 'Connect',
         made: 'Made for the Future of Web.',
         status: 'All systems operational · Available for New Projects',
-        copyright: '© 2026 Novarise.'
+        copyright: '© 2026 NOVARISE-DZ.'
       }
     },
     fr: {
       code: 'fr', label: 'FR', name: 'Français',
       nav: { home: 'Accueil', services: 'Services', work: 'Portfolio', reviews: 'Avis', contact: 'Contact', cta: 'Parlons-en', admin: 'Admin', status: 'Disponible pour nouveaux projets', play: 'Lire la musique', pause: 'Mettre en pause', mute: 'Couper le son', unmute: 'Réactiver le son', volume: 'Volume' },
       hero: {
-        badge: 'DÉVELOPPEMENT WEB & DESIGN NEXT-GEN',
-        before: 'Nous ne créons pas seulement des sites. Nous faisons',
-        accent: 'décoller',
-        after: 'votre vision.',
-        sub: 'Développement web haute performance, design UI/UX moderne et logiciels sur mesure conçus pour transformer vos visiteurs en clients.',
+        badge: 'IDENTITÉ · DESIGN · MOTION · WEB · B2B',
+        before: 'Design, Motion et Web — Pensés pour Faire Rayonner ',
+        accent: 'Votre Marque.',
+        after: '',
+        sub: 'Identité visuelle, design, motion, web & e-commerce — conçus pour convertir.',
         primary: 'Lancer Votre Projet',
         secondary: 'Découvrir Nos Travaux',
         trustRating: 'Note 5,0',
@@ -149,7 +170,9 @@
         b2bEyebrow: 'B2B / SYSTÈMES',
         b2bTitle: 'Intelligence opérationnelle pour',
         b2bAccent: 'les équipes en croissance.',
-        b2bDesc: 'Un pôle systèmes métier dédié, séparé de nos services créatifs.'
+        b2bDesc: 'Un pôle systèmes métier dédié, séparé de nos services créatifs.',
+        b2bDemo: 'Demander une démo',
+        b2bPreview: 'Aperçu des KPI en direct'
       },
       work: {
         eyebrow: 'PORTFOLIO SÉLECTIONNÉ',
@@ -172,7 +195,7 @@
         empty: 'Aucun avis client pour le moment.',
         add: 'Laisser un avis',
         formTitle: 'Partagez votre expérience',
-        formDesc: 'Votre avis aide les autres à faire confiance à Novarise. Il sera publié après modération.',
+        formDesc: 'Votre avis aide les autres à faire confiance à NOVARISE-DZ. Il sera publié après modération.',
         name: 'Votre Nom',
         role: 'Rôle / Entreprise',
         rating: 'Votre Note',
@@ -189,27 +212,34 @@
         eyebrow: 'DÉMARRER UNE CONVERSATION',
         title: 'Un Projet en Tête ?',
         accent: 'Construisons Quelque Chose d’Extraordinaire.',
-        desc: 'Parlez-nous de votre vision. Nous répondons sous 12 heures avec un plan clair et une estimation transparente.',
+        desc: 'Parlez-nous de votre projet ? nous r?pondons en 30 minutes maximum (une demi-heure) avec un plan clair et un devis transparent.',
         name: 'Votre Nom',
         namePh: 'Alex Morgan',
         email: 'Adresse E-mail',
         emailPh: 'alex@entreprise.com',
-        budget: 'Budget Estimé',
+        service: 'Service souhait?',
+        servicePh: 'Choisir un service',
+        country: 'Pays',
+        countryPh: 'Choisir votre pays',
+        budget: 'Budget Estim?',
         budgetPh: 'Sélectionnez une fourchette',
         budgets: ['Moins de 2 000 $', '2 000 $ – 5 000 $', '5 000 $ – 15 000 $', 'Plus de 15 000 $', 'Flexible / À discuter'],
         details: 'Détails du Projet',
         detailsPh: 'Que souhaitez-vous créer ? Objectifs, délais, références...',
         submit: 'Envoyer le Brief',
         sending: 'Envoi en cours…',
-        book: 'Réserver une Consultation Gratuite de 15 Min',
-        reply: 'Réponse garantie sous 12 heures.',
+        book: 'Appel d?couverte gratuit de 15 minutes',
+        reply: 'R?ponse en 30 minutes maximum (une demi-heure).',
         emailUs: 'Nous écrire directement',
         phoneLabel: 'Appel / WhatsApp',
         locationLabel: 'Localisation',
         replyLabel: 'Délai de Réponse',
-        fifteenMin: '15 min',
-        successTitle: 'Brief reçu — nous nous en occupons.',
-        successBody: 'Merci ! Un stratège Novarise vous répondra dans les 12 heures.',
+                fifteenMin: '15 min',
+        callBtn: 'Appeler',
+        whatsappBtn: 'WhatsApp',
+        callOrWhatsapp: 'Comment souhaitez-vous nous contacter ?',
+        successTitle: 'Brief re?u ? nous nous en occupons.',
+        successBody: 'Merci ! Un strat?ge NOVARISE-DZ vous r?pondra en 30 minutes maximum.',
         errors: { name: 'Veuillez saisir votre nom.', email: 'Veuillez saisir une adresse e-mail valide.', budget: 'Veuillez choisir un budget.', details: 'Décrivez votre projet (10 caractères minimum).' }
       },
       footer: {
@@ -219,18 +249,18 @@
         connect: 'Contact',
         made: 'Conçu pour l’Avenir du Web.',
         status: 'Tous les systèmes opérationnels · Disponible pour nouveaux projets',
-        copyright: '© 2026 Novarise.'
+        copyright: '© 2026 NOVARISE-DZ.'
       }
     },
     ar: {
       code: 'ar', label: 'AR', name: 'العربية',
       nav: { home: 'الرئيسية', services: 'الخدمات', work: 'معرض الأعمال', reviews: 'آراء العملاء', contact: 'تواصل معنا', cta: 'لنتحدث', admin: 'الإدارة', status: 'متاحون لمشاريع جديدة', play: 'تشغيل الموسيقى', pause: 'إيقاف الموسيقى', mute: 'كتم الصوت', unmute: 'إلغاء الكتم', volume: 'مستوى الصوت' },
       hero: {
-        badge: 'تطوير الويب والتصميم من الجيل القادم',
-        before: 'لا نبني مجرد مواقع.. بل',
-        accent: 'نرتقي',
-        after: 'برؤيتك نحو القمة.',
-        sub: 'تطوير ويب عالي الأداء، وتصميم واجهات وتجربة مستخدم حديثة، وبرمجيات مخصصة قابلة للتوسع تحوّل الزوار إلى عملاء فعليين.',
+        badge: 'هوية بصرية · تصميم · موشن · ويب · B2B',
+        before: 'تصميم وموشن وويب — نصنع حضوراً ',
+        accent: 'يرفع علامتك.',
+        after: '',
+        sub: 'هوية بصرية، تصميم، موشن، مواقع ومتاجر — مصممة لتحويل الزوار إلى عملاء.',
         primary: 'ابدأ مشروعك الآن',
         secondary: 'تصفح أعمالنا',
         trustRating: 'تقييم 5.0',
@@ -254,7 +284,9 @@
         b2bEyebrow: 'أعمال B2B / أنظمة',
         b2bTitle: 'ذكاء تشغيلي لـ',
         b2bAccent: 'الفرق المتنامية.',
-        b2bDesc: 'مسار مخصص للأنظمة التجارية، منفصل عن خدماتنا الإبداعية.'
+        b2bDesc: 'مسار مخصص للأنظمة التجارية، منفصل عن خدماتنا الإبداعية.',
+        b2bDemo: 'طلب عرض توضيحي',
+        b2bPreview: 'لمحة عن المؤشرات المباشرة'
       },
       work: {
         eyebrow: 'معرض أعمال مختار',
@@ -277,7 +309,7 @@
         empty: 'لا توجد آراء عملاء حالياً.',
         add: 'أضف رأيك',
         formTitle: 'شارك تجربتك',
-        formDesc: 'رأيك يساعد الآخرين على الثقة بـ Novarise. سيظهر بعد المراجعة.',
+        formDesc: 'رأيك يساعد الآخرين على الثقة بـ NOVARISE-DZ. سيظهر بعد المراجعة.',
         name: 'اسمك',
         role: 'المنصب / الشركة',
         rating: 'تقييمك',
@@ -291,32 +323,40 @@
         errRating: 'يرجى اختيار التقييم.'
       },
       contact: {
-        eyebrow: 'لنبدأ الحوار',
-        title: 'لديك مشروع في الذهن؟',
-        accent: 'لنصنع شيئاً استثنائياً.',
-        desc: 'أخبرنا بما تطمح إليه. نرد خلال 12 ساعة بخطة واضحة وتقدير شفاف للتكلفة.',
-        name: 'الاسم الكامل',
-        namePh: 'أحمد محمد',
-        email: 'البريد الإلكتروني',
-        emailPh: 'ahmed@company.com',
-        budget: 'الميزانية التقديرية',
-        budgetPh: 'اختر نطاق الميزانية',
-        budgets: ['أقل من 2,000 $', '2,000 $ – 5,000 $', '5,000 $ – 15,000 $', 'أكثر من 15,000 $', 'مرن / لنناقشها معاً'],
-        details: 'تفاصيل المشروع',
-        detailsPh: 'ما الذي تريد بناءه؟ شارك أهدافك والجدول الزمني والمراجع...',
-        submit: 'إرسال طلب المشروع',
-        sending: 'جارٍ الإرسال…',
-        book: 'احجز استشارة مجانية لمدة 15 دقيقة',
-        reply: 'نرد خلال 12 ساعة، بضمان.',
-        emailUs: 'راسلنا مباشرة',
-        phoneLabel: 'اتصال / واتساب',
-        locationLabel: 'الموقع',
-        replyLabel: 'وقت الاستجابة',
-        fifteenMin: '15 دقيقة',
-        successTitle: 'تم استلام طلبك — نحن على الأمر.',
-        successBody: 'شكراً لتواصلك. سيرد عليك أحد استراتيجيي Novarise خلال 12 ساعة.',
-        errors: { name: 'يرجى إدخال اسمك.', email: 'يرجى إدخال بريد إلكتروني صحيح.', budget: 'يرجى اختيار الميزانية.', details: 'يرجى كتابة تفاصيل المشروع (10 أحرف على الأقل).' }
+        eyebrow: '???? ??????',
+        title: '?? ???? ????? ?? ?????',
+        accent: '????? ????? ?????????? ????.',
+        desc: '?????? ??? ?????? ??????? ? ??? ???? 30 ????? ??? ???? ???? ????? ?????? ????.',
+        name: '????',
+        namePh: '???? ????',
+        email: '?????? ??????????',
+        emailPh: 'alex@company.com',
+        service: '?????? ????????',
+        servicePh: '???? ????',
+        country: '??????',
+        countryPh: '???? ?????',
+        budget: '???? ?????????',
+        budgetPh: '???? ???????????',
+        budgets: ['??? ?? 2,000$', '2,000$ ? 5,000$', '5,000$ ? 15,000$', '???? ?? 15,000$', 'مرن / لنناقشها معاً'],
+        details: '?????? ???????',
+        detailsPh: '?? ???? ???? ?????? ?????? ?????? ??????? ????????...',
+        submit: '????? ???? ???????',
+        sending: '???? ????????',
+        book: '?????? ????????? ?????? ???? 15 ?????',
+        reply: '??? ???? 30 ????? ??? ????.',
+        emailUs: '?????? ??????',
+        phoneLabel: '????? / ??????',
+        locationLabel: '??????',
+        replyLabel: '??? ?????????',
+        fifteenMin: '15 ?????',
+        callBtn: '?????',
+        whatsappBtn: '??????',
+        callOrWhatsapp: '??? ????? ??????? ?????',
+        successTitle: '?? ?????? ?????? ? ??? ????? ?????.',
+        successBody: '????? ??????? ????. ???? ???? ????????? ?? NOVARISE-DZ ???? 30 ????? ??? ????.',
+        errors: { name: '???? ????? ????.', email: '???? ????? ???? ???????? ????.', budget: '???? ?????? ???? ?????????.', details: '???? ?????? ??? ???????? (10 ???? ??? ?????).' }
       },
+
       footer: {
         tagline: 'Rise Beyond Code. تجارب ويب من الجيل القادم تحوّل الطموح إلى نمو ملموس.',
         navigate: 'التنقل',
@@ -324,7 +364,7 @@
         connect: 'تواصل',
         made: 'صُنع لمستقبل الويب.',
         status: 'جميع الأنظمة تعمل بكفاءة · متاحون لمشاريع جديدة',
-        copyright: '© 2026 Novarise.'
+        copyright: '© 2026 NOVARISE-DZ.'
       }
     }
   };
@@ -332,7 +372,7 @@
   const ADMIN_I18N = {
     en: {
       dashboard: 'Overview', all: 'All', services: 'Services', projects: 'Portfolio', reviews: 'Reviews Moderation', leads: 'Leads', settings: 'Settings', contact: 'Contact Settings',
-      title: 'Admin Dashboard', subtitle: 'Manage every part of your Novarise portfolio in real time.',
+      title: 'Admin Dashboard', subtitle: 'Manage every part of your NOVARISE-DZ portfolio in real time.',
       loginTitle: 'Protected Access', loginDesc: 'Enter your admin password to manage content.', password: 'Password', unlock: 'Unlock Dashboard', wrongPass: 'Incorrect password. Please try again.',
       backSite: 'View Website', logout: 'Lock Panel', stats: { services: 'Active Services', projects: 'Portfolio Items', reviews: 'Approved Reviews', leads: 'New Inquiries', pending: 'Pending Reviews' },
       add: 'Add New', edit: 'Edit', delete: 'Delete', save: 'Save Changes', cancel: 'Cancel', confirmDelete: 'Delete this item permanently?',
@@ -356,7 +396,7 @@
     },
     fr: {
       dashboard: 'Vue d’ensemble', all: 'Tous', services: 'Services', projects: 'Portfolio', reviews: 'Modération des Avis', leads: 'Demandes', settings: 'Paramètres', contact: 'Coordonnées',
-      title: 'Tableau de Bord Admin', subtitle: 'Gérez tout votre portfolio Novarise en temps réel.',
+      title: 'Tableau de Bord Admin', subtitle: 'Gérez tout votre portfolio NOVARISE-DZ en temps réel.',
       loginTitle: 'Accès Protégé', loginDesc: 'Saisissez votre mot de passe administrateur.', password: 'Mot de passe', unlock: 'Déverrouiller', wrongPass: 'Mot de passe incorrect. Réessayez.',
       backSite: 'Voir le Site', logout: 'Verrouiller', stats: { services: 'Services Actifs', projects: 'Éléments du portfolio', reviews: 'Avis Approuvés', leads: 'Nouvelles Demandes', pending: 'Avis en Attente' },
       add: 'Ajouter', edit: 'Modifier', delete: 'Supprimer', save: 'Enregistrer', cancel: 'Annuler', confirmDelete: 'Supprimer définitivement cet élément ?',
@@ -380,7 +420,7 @@
     },
     ar: {
       dashboard: 'نظرة عامة', all: 'الكل', services: 'الخدمات', projects: 'معرض الأعمال', reviews: 'إدارة الآراء', leads: 'الاستفسارات', settings: 'الإعدادات', contact: 'بيانات التواصل',
-      title: 'لوحة تحكم الإدارة', subtitle: 'أدر محتوى موقع Novarise بالكامل في الوقت الفعلي.',
+      title: 'لوحة تحكم الإدارة', subtitle: 'أدر محتوى موقع NOVARISE-DZ بالكامل في الوقت الفعلي.',
       loginTitle: 'دخول محمي', loginDesc: 'أدخل كلمة مرور الإدارة لإدارة المحتوى.', password: 'كلمة المرور', unlock: 'فتح اللوحة', wrongPass: 'كلمة المرور غير صحيحة. حاول مجدداً.',
       backSite: 'عرض الموقع', logout: 'قفل اللوحة', stats: { services: 'الخدمات النشطة', projects: 'عناصر معرض الأعمال', reviews: 'الآراء المعتمدة', leads: 'الاستفسارات الجديدة', pending: 'آراء بانتظار المراجعة' },
       add: 'إضافة جديد', edit: 'تعديل', delete: 'حذف', save: 'حفظ التغييرات', cancel: 'إلغاء', confirmDelete: 'هل تريد حذف هذا العنصر نهائياً؟',
@@ -417,17 +457,12 @@
   });
 
   const defaultContact = () => ({
-    email: 'hello@novarise.studio',
-    phone: '+212 6 00 00 00 00',
-    whatsapp: 'https://wa.me/212600000000',
-    location: { en: 'Remote worldwide · Based in Morocco', fr: 'À distance partout · Basé au Maroc', ar: 'عن بُعد حول العالم · مقرّنا المغرب' },
-    responseTime: { en: 'We reply within 12 hours, guaranteed.', fr: 'Réponse garantie sous 12 heures.', ar: 'نرد خلال 12 ساعة، بضمان.' },
-    socials: {
-      github: 'https://github.com/novarise',
-      linkedin: 'https://www.linkedin.com/company/novarise',
-      x: 'https://x.com/novarise',
-      behance: 'https://www.behance.net/novarise'
-    }
+    email: 'charafemed13@gmail.com',
+    phone: '+213 6 65 63 82 90',
+    whatsapp: 'https://wa.me/213665638290',
+    location: { en: 'Based in Algeria', fr: 'Bas? en Alg?rie', ar: '????? ?? ???????' },
+    responseTime: { en: 'We reply within 30 minutes max.', fr: 'R?ponse en 30 minutes maximum (une demi-heure).', ar: '??? ???? 30 ????? ??? ????.' },
+    socials: { instagram: '#', linkedin: '#', github: '#', facebook: '#', tiktok: '#' }
   });
 
   const seed = () => ({
@@ -617,9 +652,9 @@
         id: 'tst-1', name: 'Amelia Mercer', company: 'Fintrail', initials: 'AM', color: '#7B5CFF', rating: 5, status: 'approved', featured: true, source: 'manual', createdAt: '2026-01-10T10:00:00Z',
         role: { en: 'Founder & CEO', fr: 'Fondatrice & CEO', ar: 'المؤسسة والمديرة التنفيذية' },
         quote: {
-          en: 'Novarise transformed our business. Our new platform loads in under 0.4s and sales jumped 150% in two months. Their craft and communication are exceptional.',
-          fr: 'Novarise a transformé notre entreprise. La nouvelle plateforme charge en moins de 0,4 s et les ventes ont bondi de 150 % en deux mois.',
-          ar: 'غيّرت Novarise أعمالنا بالكامل. منصتنا الجديدة تُحمّل في أقل من 0.4 ثانية وارتفعت المبيعات 150% خلال شهرين.'
+          en: 'NOVARISE-DZ transformed our business. Our new platform loads in under 0.4s and sales jumped 150% in two months. Their craft and communication are exceptional.',
+          fr: 'NOVARISE-DZ a transformé notre entreprise. La nouvelle plateforme charge en moins de 0,4 s et les ventes ont bondi de 150 % en deux mois.',
+          ar: 'غيّرت NOVARISE-DZ أعمالنا بالكامل. منصتنا الجديدة تُحمّل في أقل من 0.4 ثانية وارتفعت المبيعات 150% خلال شهرين.'
         }
       },
       {
@@ -635,9 +670,9 @@
         id: 'tst-3', name: 'Sara Kheir', company: 'Orbit Health', initials: 'SK', color: '#F59E0B', rating: 5, status: 'approved', featured: false, source: 'manual', createdAt: '2026-01-14T10:00:00Z',
         role: { en: 'Head of Product', fr: 'Responsable Produit', ar: 'مديرة المنتج' },
         quote: {
-          en: 'From discovery to launch, Novarise felt like an extension of our team. Their design system gave our product a whole new identity.',
-          fr: 'De la découverte au lancement, Novarise a été le prolongement de notre équipe. Leur système de design a donné une nouvelle identité à notre produit.',
-          ar: 'من الاكتشاف حتى الإطلاق، كان فريق Novarise جزءاً من فريقنا. منظومة التصميم منحت منتجنا هوية جديدة كلياً.'
+          en: 'From discovery to launch, NOVARISE-DZ felt like an extension of our team. Their design system gave our product a whole new identity.',
+          fr: 'De la découverte au lancement, NOVARISE-DZ a été le prolongement de notre équipe. Leur système de design a donné une nouvelle identité à notre produit.',
+          ar: 'من الاكتشاف حتى الإطلاق، كان فريق NOVARISE-DZ جزءاً من فريقنا. منظومة التصميم منحت منتجنا هوية جديدة كلياً.'
         }
       },
       {
@@ -729,26 +764,56 @@
     return { ...d, ...a, url: ((a.url || d.url || '') + '').trim() || d.url, enabled: a.enabled !== false };
   }
 
+  const REBRAND_SKIP_KEYS = new Set(['image', 'url', 'liveUrl', 'caseUrl', 'email', 'adminPassword', 'password', 'color', 'id', 'icon', 'status', 'kind', 'category', 'subType', 'source', 'budget', 'createdAt']);
+  function rebrandValue(value, key) {
+    if (REBRAND_SKIP_KEYS.has(key)) return value;
+    if (typeof value === 'string') {
+      if (/@|^https?:|^mailto:|^data:|^assets\//i.test(value.trim())) return value;
+      return value.replace(/\bNovarise\b/g, 'NOVARISE-DZ');
+    }
+    if (Array.isArray(value)) return value.map(v => rebrandValue(v, key));
+    if (value && typeof value === 'object') {
+      const out = {};
+      for (const k of Object.keys(value)) out[k] = rebrandValue(value[k], k);
+      return out;
+    }
+    return value;
+  }
+
   function normalizeData(data) {
     const base = seed();
     const d = data || {};
-    return {
+    const rawPass = d.adminPassword;
+    // Upgrade cached default-password hashes so the current default password applies.
+    const adminPassword = rawPass === 'h:gmetd0-4enxve'
+      ? DEFAULT_PASSWORD_HASH
+      : (typeof rawPass === 'string' && rawPass.indexOf('h:') === 0)
+        ? rawPass
+        : (typeof rawPass === 'string' && rawPass.length > 0 ? passHash(rawPass) : DEFAULT_PASSWORD_HASH);
+    const next = {
       ...base,
       ...d,
-      adminPassword: d.adminPassword || DEFAULT_PASSWORD,
+      adminPassword,
       settings: { ...base.settings, ...(d.settings || {}), contact: normalizeContact((d.settings && d.settings.contact) || d.contact), audio: normalizeAudio((d.settings && d.settings.audio) || d.audio), pricingNote: normalizePricingNote((d.settings && d.settings.pricingNote) || d.pricingNote) },
       services: (Array.isArray(d.services) ? d.services : base.services).map(normalizeService),
       projects: (Array.isArray(d.projects) ? d.projects : base.projects).map(normalizeProject),
       testimonials: (Array.isArray(d.testimonials) ? d.testimonials : base.testimonials).map(normalizeReview),
       leads: Array.isArray(d.leads) ? d.leads : []
     };
+    return rebrandValue(next, '');
   }
 
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return normalizeData(seed());
-      return normalizeData(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      const normalized = normalizeData(parsed);
+      // Persist one-time migrations (e.g. legacy plaintext password) without firing a sync event.
+      if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      }
+      return normalized;
     } catch (e) {
       return normalizeData(seed());
     }
@@ -763,8 +828,54 @@
     }
   }
 
+  function defaultServiceOptions() {
+    return [
+      { value: '01-logo-label', label: { en: '01 — Logo & Label Creation', fr: '01 — Création de Logo & Étiquette', ar: '01 — تصميم الشعار والملصقات' } },
+      { value: '02-poster', label: { en: '02 — Poster Design', fr: "02 — Conception d'Affiche", ar: '02 — تصميم الملصقات الإعلانية' } },
+      { value: '03-photo-video', label: { en: '03 — Photo and Video Editing', fr: '03 — Montage Photo et Vidéo', ar: '03 — تحرير الصور والفيديو' } },
+      { value: '04-motion', label: { en: '04 — Motion Graphics & Animation', fr: '04 — Motion Design & Animation', ar: '04 — الموشن جرافيك والرسوم المتحركة' } },
+      { value: '05-website', label: { en: '05 — Website Creation', fr: '05 — Création de Site Web', ar: '05 — إنشاء المواقع' } },
+      { value: '06-store', label: { en: '06 — Online Store', fr: '06 — Boutique en Ligne', ar: '06 — المتجر الإلكتروني' } },
+      { value: 'b2b-nova-ops', label: { en: 'B2B — Nova Ops Intelligence', fr: 'B2B — Nova Ops Intelligence', ar: 'B2B — Nova Ops Intelligence' } }
+    ];
+  }
+  function defaultCountries() {
+    return [
+      { value: 'DZ', label: { en: 'Algeria', fr: 'Algérie', ar: 'الجزائر' } },
+      { value: 'MA', label: { en: 'Morocco', fr: 'Maroc', ar: 'المغرب' } },
+      { value: 'TN', label: { en: 'Tunisia', fr: 'Tunisie', ar: 'تونس' } },
+      { value: 'EG', label: { en: 'Egypt', fr: 'Égypte', ar: 'مصر' } },
+      { value: 'SA', label: { en: 'Saudi Arabia', fr: 'Arabie saoudite', ar: 'السعودية' } },
+      { value: 'AE', label: { en: 'United Arab Emirates', fr: 'Émirats arabes unis', ar: 'الإمارات العربية المتحدة' } },
+      { value: 'QA', label: { en: 'Qatar', fr: 'Qatar', ar: 'قطر' } },
+      { value: 'KW', label: { en: 'Kuwait', fr: 'Koweït', ar: 'الكويت' } },
+      { value: 'BH', label: { en: 'Bahrain', fr: 'Bahreïn', ar: 'البحرين' } },
+      { value: 'OM', label: { en: 'Oman', fr: 'Oman', ar: 'عُمان' } },
+      { value: 'JO', label: { en: 'Jordan', fr: 'Jordanie', ar: 'الأردن' } },
+      { value: 'LB', label: { en: 'Lebanon', fr: 'Liban', ar: 'لبنان' } },
+      { value: 'IQ', label: { en: 'Iraq', fr: 'Irak', ar: 'العراق' } },
+      { value: 'LY', label: { en: 'Libya', fr: 'Libye', ar: 'ليبيا' } },
+      { value: 'PS', label: { en: 'Palestine', fr: 'Palestine', ar: 'فلسطين' } },
+      { value: 'FR', label: { en: 'France', fr: 'France', ar: 'فرنسا' } },
+      { value: 'BE', label: { en: 'Belgium', fr: 'Belgique', ar: 'بلجيكا' } },
+      { value: 'DE', label: { en: 'Germany', fr: 'Allemagne', ar: 'ألمانيا' } },
+      { value: 'ES', label: { en: 'Spain', fr: 'Espagne', ar: 'إسبانيا' } },
+      { value: 'IT', label: { en: 'Italy', fr: 'Italie', ar: 'إيطاليا' } },
+      { value: 'GB', label: { en: 'United Kingdom', fr: 'Royaume-Uni', ar: 'المملكة المتحدة' } },
+      { value: 'NL', label: { en: 'Netherlands', fr: 'Pays-Bas', ar: 'هولندا' } },
+      { value: 'CH', label: { en: 'Switzerland', fr: 'Suisse', ar: 'سويسرا' } },
+      { value: 'CA', label: { en: 'Canada', fr: 'Canada', ar: 'كندا' } },
+      { value: 'US', label: { en: 'United States', fr: 'États-Unis', ar: 'الولايات المتحدة' } },
+      { value: 'TR', label: { en: 'Turkey', fr: 'Turquie', ar: 'تركيا' } },
+      { value: 'SE', label: { en: 'Sweden', fr: 'Suède', ar: 'السويد' } },
+      { value: 'PT', label: { en: 'Portugal', fr: 'Portugal', ar: 'البرتغال' } },
+      { value: 'IE', label: { en: 'Ireland', fr: 'Irlande', ar: 'أيرلندا' } },
+      { value: 'OTHER', label: { en: 'Other (Worldwide)', fr: 'Autre (International)', ar: 'أخرى (حول العالم)' } }
+    ];
+  }
+
   window.NV = {
     I18N, ADMIN_I18N, seed, load, save, tr, clone, emptyTr, normalizeData, normalizeService,
-    asset, BASE, DEFAULT_PASSWORD, STORAGE_KEY, defaultAudio, defaultContact, defaultPricingNote
+    asset, BASE, DEFAULT_PASSWORD, DEFAULT_PASSWORD_HASH, passHash, STORAGE_KEY, defaultAudio, defaultContact, defaultPricingNote, defaultServiceOptions, defaultCountries
   };
 })();
